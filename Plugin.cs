@@ -1,8 +1,10 @@
 using BepInEx;
 using BepInEx.Logging;
+using CUCoreLib.Helpers;
 using HarmonyLib;
 using TonnyOverhaul.Content;
 using TonnyOverhaul.Core;
+using TonnyOverhaul.Statuses;
 
 namespace TonnyOverhaul;
 
@@ -23,6 +25,18 @@ public class Plugin : BaseUnityPlugin {
 
 		_harmony.PatchAll();
 		Logger.LogInfo($"Plugin {PName} is loaded!");
+
+		CUCoreUtils.OnHealPlayer += body => {
+			var glow = body.GetStatus<LampGlowStatus>();
+			glow.RemainingSeconds = 0f;
+			glow.Stacks = 0;
+
+			if (body.limbs == null) return;
+			foreach (var limb in body.limbs) {
+				if (limb != null)
+					limb.GetStatus<GlassShardsLimbStatus>().IrritationTimer = 0f;
+			}
+		};
 
 		// foreach (var res in Resources.LoadAll<GameObject>("")) {
 		// 	if (res.name.ToLower().Contains("pear")) {
