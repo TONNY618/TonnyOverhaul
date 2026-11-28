@@ -27,8 +27,7 @@ public class CaveLampStationBehaviour : MonoBehaviour {
 	}
 
 	public void OnUse() {
-		var player = PlayerCamera.main?.body;
-		if (player == null || _depleted) return;
+		if (!CUCoreUtils.TryGetBody(out var player) || _depleted) return;
 
 		_depleted = true;
 		if (_light != null)
@@ -51,8 +50,7 @@ public class CaveLampStationBehaviour : MonoBehaviour {
 
 		Sound.Play("bulbbreak", transform.position);
 
-		var player = PlayerCamera.main?.body;
-		if (player == null || Vector2.Distance(transform.position, player.transform.position) > 3f) return;
+		if (!CUCoreUtils.TryGetBody(out var player) || Vector2.Distance(transform.position, player.transform.position) > 3f) return;
 
 		var head = System.Array.Find(player.limbs, l => l.isHead);
 		if (head == null) return;

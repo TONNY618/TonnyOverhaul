@@ -1,3 +1,4 @@
+using CUCoreLib.Helpers;
 using CUCoreLib.Registries;
 using TonnyOverhaul.Core;
 using UnityEngine;
@@ -75,13 +76,11 @@ public class PortableLampWorldBehaviour : MonoBehaviour {
 		_light2D.enabled = false;
 		_humAudio.Stop();
 
-		var player = PlayerCamera.main?.body;
-		if (player == null) return;
-
-		if (Vector2.Distance(transform.position, player.transform.position) > 3f) return;
+		if (!CUCoreUtils.TryGetBody(out var player) ||
+		    Vector2.Distance(transform.position, player.transform.position) > 3f) return;
 
 		player.happiness -= 10f;
-		PlayerCamera.main?.DoAlert(LocaleRegistry.Get("other", "toLampShattered", "The lamp shattered in front of you!"));
+		CUCoreUtils.ShowAlert(LocaleRegistry.Get("other", "toLampShattered", "The lamp shattered in front of you!"));
 
 		var head = System.Array.Find(player.limbs, l => l.name.ToLower().Contains("head"));
 

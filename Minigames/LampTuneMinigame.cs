@@ -130,7 +130,7 @@ public sealed class LampTuneMinigame : CUCoreMinigameDefinition {
 					session.CurrentItem.condition = Mathf.Min(1f, session.CurrentItem.condition + 0.35f);
 				}
 
-				PlayerCamera.main?.DoAlert(LocaleRegistry.Get("other", "toLampCalibrated", "The lamp is calibrated."));
+				CUCoreUtils.ShowAlert(LocaleRegistry.Get("other", "toLampCalibrated", "The lamp is calibrated."));
 				break;
 			}
 			case CUCoreMinigameEndReason.Failed: {
@@ -139,7 +139,7 @@ public sealed class LampTuneMinigame : CUCoreMinigameDefinition {
 				session.CurrentItem.condition -= 0.1f;
 
 				Sound.Play("bulbbreak", session.Body.transform.position);
-				PlayerCamera.main?.DoAlert(LocaleRegistry.Get("other", "toLampCalibrationFailed", "You failed the calibration."));
+				CUCoreUtils.ShowAlert(LocaleRegistry.Get("other", "toLampCalibrationFailed", "You failed the calibration."));
 				break;
 			}
 		}
