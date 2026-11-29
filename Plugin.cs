@@ -53,5 +53,6 @@ public class Plugin : BaseUnityPlugin {
 		ModMoodles.Register();
 		ModBuildings.Register();
 		ModTiles.Register();
+		ModCommands.Register();
 	}
 }
