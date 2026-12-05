@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace TonnyOverhaul.Core;
 
-public static class ModAssets {
+public static class AssetStore {
 	public static AudioSource AudioSource = null!;
 	public static AudioClip? CustomSound;
 	public static Sprite? LampSprite;

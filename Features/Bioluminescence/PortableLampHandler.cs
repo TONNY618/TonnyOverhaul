@@ -5,9 +5,9 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using Random = UnityEngine.Random;
 
-namespace TonnyOverhaul.Components;
+namespace TonnyOverhaul.Features.Bioluminescence;
 
-public class PortableLampWorldBehaviour : MonoBehaviour {
+public class PortableLampHandler : MonoBehaviour {
 	private Item _item = null!;
 	private Light2D _light2D = null!;
 	private AudioSource _humAudio = null!;
@@ -24,7 +24,7 @@ public class PortableLampWorldBehaviour : MonoBehaviour {
 		_humAudio.loop = true;
 		_humAudio.playOnAwake = false;
 		_humAudio.volume = 3f;
-		_humAudio.clip = ModAssets.CustomSound;
+		_humAudio.clip = AssetStore.CustomSound;
 	}
 
 	private void Start() {

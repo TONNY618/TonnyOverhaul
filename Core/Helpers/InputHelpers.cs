@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine.EventSystems;
 
-namespace TonnyOverhaul.Core;
+namespace TonnyOverhaul.Core.Helpers;
 
 public static class InputHelpers {
 	public static bool IsTypingInUi() {

@@ -1,12 +1,12 @@
 using CUCoreLib.Helpers;
 using TonnyOverhaul.Core;
-using TonnyOverhaul.Statuses;
+using TonnyOverhaul.Features.GlassShards;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-namespace TonnyOverhaul.Components;
+namespace TonnyOverhaul.Features.Bioluminescence;
 
-public class CaveLampStationBehaviour : MonoBehaviour {
+public class CaveLampStation : MonoBehaviour {
 	private BuildingEntity _building = null!;
 	private Light2D? _light;
 	private bool _depleted;
@@ -37,9 +37,9 @@ public class CaveLampStationBehaviour : MonoBehaviour {
 		glow.RemainingSeconds += 25f;
 		glow.Stacks++;
 
-		var sound = ModAssets.CustomSound;
+		var sound = AssetStore.CustomSound;
 		if (sound != null)
-			ModAssets.AudioSource.PlayOneShot(sound);
+			AssetStore.AudioSource.PlayOneShot(sound);
 
 		if (TryGetComponent<UsableObject>(out var usable))
 			Destroy(usable);

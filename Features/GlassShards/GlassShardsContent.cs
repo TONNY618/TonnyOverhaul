@@ -2,37 +2,11 @@ using System.IO;
 using CUCoreLib.Data;
 using CUCoreLib.Helpers;
 using CUCoreLib.Registries;
-using TonnyOverhaul.Statuses;
 
-namespace TonnyOverhaul.Content;
+namespace TonnyOverhaul.Features.GlassShards;
 
-public static class ModMoodles {
+public static class GlassShardsContent {
 	public static void Register() {
-		var glowSprite = AssetLoader.LoadSpriteFromPluginFolder(Plugin.Instance, Path.Combine("Assets", "Sprites", "Moodles", "GlowMoodle.png"), 100f);
-		MoodleRegistry.RegisterBody<LampGlowStatus>((body, status) => {
-			if (status.RemainingSeconds <= 0f)
-				return null;
-
-			var tier = status.Stacks switch {
-				>= 5 => 2,
-				>= 3 => 1,
-				_ => 0,
-			};
-
-			return new StatusMoodleDefinition {
-				Intensity = tier,
-				IconSprite = glowSprite,
-				Name = LocaleRegistry.Get("moodle", "toGlow", "Bioluminescent glow"),
-				Description = string.Format(
-					LocaleRegistry.Get("moodle", "toGlowdsc", "You emit light ({0}s left, stacks: {1}). +Max Speed, +Heart Rate."),
-					status.RemainingSeconds.ToString("0.0"),
-					status.Stacks
-				),
-				Important = true,
-				Critical = false,
-			};
-		});
-
 		var irritationSprite = AssetLoader.LoadSpriteFromPluginFolder(Plugin.Instance, Path.Combine("Assets", "Sprites", "Moodles", "IrritationMoodle.png"), 100f);
 		MoodleRegistry.RegisterLimb<GlassShardsLimbStatus>((limb, status) => {
 			if (status.IrritationTimer <= 0f)

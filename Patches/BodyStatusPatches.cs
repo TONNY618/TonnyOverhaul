@@ -1,16 +1,16 @@
 using CUCoreLib.Helpers;
 using CUCoreLib.Registries;
 using HarmonyLib;
-using TonnyOverhaul.Components;
-using TonnyOverhaul.Content;
 using TonnyOverhaul.Core;
-using TonnyOverhaul.Statuses;
+using TonnyOverhaul.Core.Helpers;
+using TonnyOverhaul.Features.Bioluminescence;
+using TonnyOverhaul.Features.GlassShards;
 using UnityEngine;
 
 namespace TonnyOverhaul.Patches;
 
 [HarmonyPatch(typeof(Body), "HandleVariableUpdates")]
-internal static class StatusPatches {
+internal static class BodyStatusPatches {
 	[HarmonyPostfix]
 	private static void UpdateStatuses(Body __instance) {
 		if (__instance == null ||
@@ -18,7 +18,7 @@ internal static class StatusPatches {
 
 		var glow = __instance.GetStatus<LampGlowStatus>();
 
-		var maxStacks = ModSettings.MaxGlowStacks;
+		var maxStacks = PluginConfig.MaxGlowStacks;
 		if (maxStacks > 0 && glow.Stacks > maxStacks)
 			glow.Stacks = maxStacks;
 
@@ -26,7 +26,7 @@ internal static class StatusPatches {
 			glow.RemainingSeconds = Mathf.Max(0f, glow.RemainingSeconds - Time.deltaTime);
 
 		var hasGlow = glow.RemainingSeconds > 0f;
-		var showLight = hasGlow && ModSettings.EnableLampGlowLight;
+		var showLight = hasGlow && PluginConfig.EnableLampGlowLight;
 
 		if (showLight || glow.WasActiveLastFrame) {
 			SyncLampVisual(__instance, showLight ? glow.RemainingSeconds : 0f);
@@ -39,10 +39,10 @@ internal static class StatusPatches {
 		}
 
 		if (!PauseHandler.paused && CUCoreUtils.TryGetBody(out var localBody) && __instance == localBody && !InputHelpers.IsTypingInUi()) {
-			if (Input.GetKeyDown(ModSettings.PulseKey) && ModAssets.CustomSound != null)
-				ModAssets.AudioSource.PlayOneShot(ModAssets.CustomSound);
+			if (Input.GetKeyDown(PluginConfig.PulseKey) && AssetStore.CustomSound != null)
+				AssetStore.AudioSource.PlayOneShot(AssetStore.CustomSound);
 
-			if (Input.GetKeyDown(ModSettings.InspectGlowKey))
+			if (Input.GetKeyDown(PluginConfig.InspectGlowKey))
 				CUCoreUtils.ShowAlert(hasGlow
 					? string.Format(LocaleRegistry.Get("other", "toInspectGlow", "Glow: {0}s (stacks: {1})"), glow.RemainingSeconds.ToString("0.0"), glow.Stacks)
 					: LocaleRegistry.Get("other", "toInspectGlowNone", "No active glow."));

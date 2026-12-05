@@ -1,14 +1,14 @@
-using System;
 using System.Collections;
 using CUCoreLib.Helpers;
-using TonnyOverhaul.Content;
-using TonnyOverhaul.Statuses;
+using TonnyOverhaul.Core;
+using TonnyOverhaul.Features.Bioluminescence;
+using TonnyOverhaul.Features.GlassShards;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-namespace TonnyOverhaul.Components;
+namespace TonnyOverhaul.Features.Traps;
 
-public class LightMineTrapBehaviour : MonoBehaviour {
+public class LightMineTrap : MonoBehaviour {
 	public float triggerDistance = 4.5f;
 	public float armDelay = 0.5f;
 	public float effectRadius = 6f;
@@ -20,13 +20,13 @@ public class LightMineTrapBehaviour : MonoBehaviour {
 
 	private Body _plr = null!;
 
-	private float CurrentDistance => ModSettings.TrapDifficulty switch {
+	private float CurrentDistance => PluginConfig.TrapDifficulty switch {
 		0 => triggerDistance * 0.75f,
 		2 => triggerDistance * 1.25f,
 		_ => triggerDistance,
 	};
 
-	private float CurrentDelay => ModSettings.TrapDifficulty switch {
+	private float CurrentDelay => PluginConfig.TrapDifficulty switch {
 		0 => armDelay * 2f,
 		2 => armDelay * 0.5f,
 		_ => armDelay,

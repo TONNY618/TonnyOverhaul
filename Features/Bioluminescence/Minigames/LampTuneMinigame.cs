@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace TonnyOverhaul.Minigames;
+namespace TonnyOverhaul.Features.Bioluminescence.Minigames;
 
 public sealed class LampTuneMinigame : CUCoreMinigameDefinition {
 	public override Minigame.HandSpriteType HandType(CUCoreMinigameSession session)
@@ -42,7 +42,7 @@ public sealed class LampTuneMinigame : CUCoreMinigameDefinition {
 		bgRect.sizeDelta = new Vector2(420f, 420f);
 
 		var bgImage = bgObj.GetComponent<Image>();
-		bgImage.sprite = ModAssets.LampSprite;
+		bgImage.sprite = AssetStore.LampSprite;
 		bgImage.color = new Color(0.85f, 0.85f, 0.85f, 1f);
 		bgImage.raycastTarget = false;
 

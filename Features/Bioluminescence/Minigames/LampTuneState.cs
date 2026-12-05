@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using CUCoreLib.Helpers;
 using UnityEngine;
 
-namespace TonnyOverhaul.Minigames;
+namespace TonnyOverhaul.Features.Bioluminescence.Minigames;
 
 public sealed class LampTuneState {
 	public readonly List<GameObject> Targets = [];

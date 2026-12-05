@@ -1,8 +1,8 @@
-using TonnyOverhaul.Content;
+using TonnyOverhaul.Core;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-namespace TonnyOverhaul.Components;
+namespace TonnyOverhaul.Features.Bioluminescence;
 
 public class LampGlowController : MonoBehaviour {
 	private Light2D _light2D = null!;
@@ -19,7 +19,7 @@ public class LampGlowController : MonoBehaviour {
 
 	public void SetFromStatus(float remaining) {
 		var fadeProgress = remaining < FadeDuration ? 1f - Mathf.Clamp01(remaining / FadeDuration) : 0f;
-		_light2D.intensity = Mathf.Lerp(ModSettings.GlowLightIntensity, 0f, fadeProgress);
+		_light2D.intensity = Mathf.Lerp(PluginConfig.GlowLightIntensity, 0f, fadeProgress);
 		_light2D.enabled = remaining > 0f;
 	}
 

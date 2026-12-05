@@ -3,9 +3,9 @@ using CUCoreLib.Data;
 using CUCoreLib.Registries;
 using UnityEngine;
 
-namespace TonnyOverhaul.Content;
+namespace TonnyOverhaul.Core;
 
-public static class ModSettings {
+public static class PluginConfig {
 	public static bool EnableLampGlowLight = true;
 	public static float GlowLightIntensity = 2.5f;
 	public static int MaxGlowStacks = 10;

@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using CUCoreLib.Helpers;
 using CUCoreLib.Registries;
-using TonnyOverhaul.Statuses;
+using TonnyOverhaul.Features.Bioluminescence;
 using UnityEngine;
 
-namespace TonnyOverhaul.Content;
+namespace TonnyOverhaul.Core;
 
-public static class ModCommands {
+public static class ConsoleCommands {
 	public static void Register() {
 		ConsoleCommandRegistry.Register(
 			"toGlow",

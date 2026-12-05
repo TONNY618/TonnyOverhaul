@@ -2,9 +2,12 @@ using BepInEx;
 using BepInEx.Logging;
 using CUCoreLib.Helpers;
 using HarmonyLib;
-using TonnyOverhaul.Content;
 using TonnyOverhaul.Core;
-using TonnyOverhaul.Statuses;
+using TonnyOverhaul.Features.Bioluminescence;
+using TonnyOverhaul.Features.Crates;
+using TonnyOverhaul.Features.Cryolite;
+using TonnyOverhaul.Features.GlassShards;
+using TonnyOverhaul.Features.Traps;
 
 namespace TonnyOverhaul;
 
@@ -23,7 +26,7 @@ public class Plugin : BaseUnityPlugin {
 		Logger = base.Logger;
 		Instance = this;
 
-		ModSettings.Register(Config);
+		PluginConfig.Register(Config);
 
 		_harmony.PatchAll();
 		Logger.LogInfo($"Plugin {PName} is loaded!");
@@ -48,13 +51,12 @@ public class Plugin : BaseUnityPlugin {
 	}
 
 	private void Start() {
-		ModAssets.Load();
-		ModItems.Register();
-		ModRecipes.Register();
-		ModLiquids.Register();
-		ModMoodles.Register();
-		ModBuildings.Register();
-		ModTiles.Register();
-		ModCommands.Register();
+		AssetStore.Load();
+		ConsoleCommands.Register();
+		LampContent.Register();
+		LockedCrateContent.Register();
+		CryoliteContent.Register();
+		GlassShardsContent.Register();
+		LightMineContent.Register();
 	}
 }

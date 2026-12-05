@@ -1,6 +1,6 @@
 using CUCoreLib.Helpers;
 
-namespace TonnyOverhaul.Core;
+namespace TonnyOverhaul.Core.Helpers;
 
 public static class DevHelpers {
 	public static void GiveStartingItems(string[] items) {

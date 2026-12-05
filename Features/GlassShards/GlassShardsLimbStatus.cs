@@ -1,6 +1,6 @@
 using CUCoreLib.Data;
 
-namespace TonnyOverhaul.Statuses;
+namespace TonnyOverhaul.Features.GlassShards;
 
 [StatusOptions(Key = "tonnyoverhaul.glassShards", SaveEnabled = true)]
 public class GlassShardsLimbStatus : LimbStatus {
