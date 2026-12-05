@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using CUCoreLib.Helpers;
+using TonnyOverhaul.Content;
 using TonnyOverhaul.Statuses;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -18,6 +19,18 @@ public class LightMineTrapBehaviour : MonoBehaviour {
 	private bool _detonated;
 
 	private Body _plr = null!;
+
+	private float CurrentDistance => ModSettings.TrapDifficulty switch {
+		0 => triggerDistance * 0.75f,
+		2 => triggerDistance * 1.25f,
+		_ => triggerDistance,
+	};
+
+	private float CurrentDelay => ModSettings.TrapDifficulty switch {
+		0 => armDelay * 2f,
+		2 => armDelay * 0.5f,
+		_ => armDelay,
+	};
 
 	private void Awake() {
 		_building = GetComponent<BuildingEntity>();
@@ -47,7 +60,7 @@ public class LightMineTrapBehaviour : MonoBehaviour {
 		    WorldGeneration.world.generatingWorld) return;
 
 		if (!_plr.alive ||
-		    Vector2.Distance(transform.position, _plr.transform.position) > triggerDistance ||
+		    Vector2.Distance(transform.position, _plr.transform.position) > CurrentDistance ||
 		    Physics2D.Linecast(transform.position, _plr.transform.position, LayerMask.GetMask("Ground"))) return;
 
 		StartCoroutine(ArmAndDetonateRoutine());
@@ -58,7 +71,7 @@ public class LightMineTrapBehaviour : MonoBehaviour {
 		Sound.Play("mine", transform.position);
 
 		var elapsed = 0f;
-		while (elapsed < armDelay && !_detonated) {
+		while (elapsed < CurrentDelay && !_detonated) {
 			elapsed += Time.deltaTime;
 
 			_light!.color = new Color(1f, 0.35f, 0.2f);

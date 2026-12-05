@@ -1,6 +1,9 @@
 using CUCoreLib.Helpers;
+using CUCoreLib.Registries;
 using HarmonyLib;
 using TonnyOverhaul.Components;
+using TonnyOverhaul.Content;
+using TonnyOverhaul.Core;
 using TonnyOverhaul.Statuses;
 using UnityEngine;
 
@@ -10,22 +13,39 @@ namespace TonnyOverhaul.Patches;
 internal static class StatusPatches {
 	[HarmonyPostfix]
 	private static void UpdateStatuses(Body __instance) {
-		if (__instance == null) return;
+		if (__instance == null ||
+		    WorldGeneration.world == null || WorldGeneration.world.generatingWorld || WorldGeneration.world.cutsceneActive) return;
 
 		var glow = __instance.GetStatus<LampGlowStatus>();
+
+		var maxStacks = ModSettings.MaxGlowStacks;
+		if (maxStacks > 0 && glow.Stacks > maxStacks)
+			glow.Stacks = maxStacks;
 
 		if (glow.RemainingSeconds > 0f)
 			glow.RemainingSeconds = Mathf.Max(0f, glow.RemainingSeconds - Time.deltaTime);
 
-		var isActive = glow.RemainingSeconds > 0f;
-		if (isActive || glow.WasActiveLastFrame) {
-			SyncLampVisual(__instance, glow);
-			glow.WasActiveLastFrame = isActive;
+		var hasGlow = glow.RemainingSeconds > 0f;
+		var showLight = hasGlow && ModSettings.EnableLampGlowLight;
+
+		if (showLight || glow.WasActiveLastFrame) {
+			SyncLampVisual(__instance, showLight ? glow.RemainingSeconds : 0f);
+			glow.WasActiveLastFrame = showLight;
 		}
 
 		using (CCLBody.Use(__instance)) {
-			CCLBody.MaxSpeed = isActive ? 1.5f : 0f;
-			CCLBody.HeartRate = isActive ? 15f : 0f;
+			CCLBody.MaxSpeed = hasGlow ? 1.5f : 0f;
+			CCLBody.HeartRate = hasGlow ? 15f : 0f;
+		}
+
+		if (!PauseHandler.paused && CUCoreUtils.TryGetBody(out var localBody) && __instance == localBody && !InputHelpers.IsTypingInUi()) {
+			if (Input.GetKeyDown(ModSettings.PulseKey) && ModAssets.CustomSound != null)
+				ModAssets.AudioSource.PlayOneShot(ModAssets.CustomSound);
+
+			if (Input.GetKeyDown(ModSettings.InspectGlowKey))
+				CUCoreUtils.ShowAlert(hasGlow
+					? string.Format(LocaleRegistry.Get("other", "toInspectGlow", "Glow: {0}s (stacks: {1})"), glow.RemainingSeconds.ToString("0.0"), glow.Stacks)
+					: LocaleRegistry.Get("other", "toInspectGlowNone", "No active glow."));
 		}
 
 		if (__instance.limbs == null) return;
@@ -40,16 +60,16 @@ internal static class StatusPatches {
 		}
 	}
 
-	private static void SyncLampVisual(Body body, LampGlowStatus glow) {
+	private static void SyncLampVisual(Body body, float remainingSeconds) {
 		var controller = body.transform.GetComponentInChildren<LampGlowController>();
-		if (glow.RemainingSeconds > 0f) {
+		if (remainingSeconds > 0f) {
 			if (controller == null) {
 				var lightObj = new GameObject("LampGlowEffect");
 				lightObj.transform.SetParent(body.transform, false);
 				lightObj.transform.localPosition = Vector3.zero;
 				controller = lightObj.AddComponent<LampGlowController>();
 			}
-			controller.SetFromStatus(glow.RemainingSeconds);
+			controller.SetFromStatus(remainingSeconds);
 		} else if (controller != null) {
 			controller.DisableLight();
 		}

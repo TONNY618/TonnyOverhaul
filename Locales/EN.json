@@ -31,11 +31,29 @@
     "toPickLock": "Pick lock",
     "toLampTuneGuide": "Click all loose contacts to calibrate the lamp.\n{0}s",
     "toLampCalibrated": "The lamp is calibrated.",
-    "toLampCalibrationFailed": "You failed the calibration."
+    "toLampCalibrationFailed": "You failed the calibration.",
+    "toInspectGlow": "Glow: {0}s (stacks: {1})",
+    "toInspectGlowNone": "No active glow."
   },
   "log": {},
   "command": {},
-  "option": {},
+  "option": {
+    "to.enableLampGlowLight": "Enable lamp glow light",
+    "to.enableLampGlowLightdsc": "Shows dynamic lighting around the player while glowing.",
+    "to.glowIntensity": "Glow light intensity",
+    "to.glowIntensitydsc": "Brightness of the bioluminescent glow status.",
+    "to.maxGlowStacks": "Max glow stacks",
+    "to.maxGlowStacksdsc": "Maximum stack limit for LampGlowStatus (0 == unlimited).",
+    "to.trapDifficulty": "Light mine sensitivity",
+    "to.trapDifficultydsc": "Controls how easily unstable light mines trigger.",
+    "to.trapDifficultyrelaxed": "Relaxed",
+    "to.trapDifficultynormal": "Normal",
+    "to.trapDifficultybrutal": "Brutal",
+    "to.inspectGlowKey": "Check glow status key",
+    "to.inspectGlowKeydsc": "Shows remaining glow duration in a toast alert.",
+    "to.pulseKey": "Trigger strange lamp sound",
+    "to.pulseKeydsc": "Plays the strange lamp sound on press."
+  },
   "liquid": {
     "toGlowJuice": "Luminescent nectar",
     "toGlowJuicedsc": "A glowing liquid derived from cave lamps. Drinking it fills you with light."

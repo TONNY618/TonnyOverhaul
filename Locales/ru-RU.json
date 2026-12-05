@@ -31,11 +31,29 @@
     "toPickLock": "Взломать замок",
     "toLampTuneGuide": "Кликни по всем контактам, чтобы откалибровать лампу.\n{0}с",
     "toLampCalibrated": "Лампа откалибрована.",
-    "toLampCalibrationFailed": "Ты провалил калибровку."
+    "toLampCalibrationFailed": "Ты провалил калибровку.",
+    "toInspectGlow": "Свечение: {0}с (стаков: {1})",
+    "toInspectGlowNone": "Нет активного свечения."
   },
   "log": {},
   "command": {},
-  "option": {},
+  "option": {
+    "to.enableLampGlowLight": "Свет от биолюминесценции",
+    "to.enableLampGlowLightdsc": "Включает динамическое освещение вокруг игрока при активном свечении.",
+    "to.glowIntensity": "Яркость свечения",
+    "to.glowIntensitydsc": "Интенсивность света от статуса биолюминесцентного свечения.",
+    "to.maxGlowStacks": "Максимум стаков свечения",
+    "to.maxGlowStacksdsc": "Максимальное количество стаков для LampGlowStatus (0 == безлимит).",
+    "to.trapDifficulty": "Чувствительность световых мин",
+    "to.trapDifficultydsc": "Определяет, насколько легко срабатывают нестабильные световые мины.",
+    "to.trapDifficultyrelaxed": "Низкая",
+    "to.trapDifficultynormal": "Обычная",
+    "to.trapDifficultybrutal": "Высокая",
+    "to.inspectGlowKey": "Клавиша проверки свечения",
+    "to.inspectGlowKeydsc": "Показывает оставшееся время свечения во всплывающем уведомлении.",
+    "to.pulseKey": "Вызвать звук странной лампы",
+    "to.pulseKeydsc": "Воспроизводит странный звук лампы по нажатию."
+  },
   "liquid": {
     "toGlowJuice": "Люминесцентный нектар",
     "toGlowJuicedsc": "Светящаяся жидкость из пещерных ламп. Питьё наполняет тебя светом."

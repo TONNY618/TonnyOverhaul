@@ -1,3 +1,4 @@
+using TonnyOverhaul.Content;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -5,7 +6,6 @@ namespace TonnyOverhaul.Components;
 
 public class LampGlowController : MonoBehaviour {
 	private Light2D _light2D = null!;
-	private const float StartIntensity = 2.5f;
 	private const float FadeDuration = 1.5f;
 
 	private void Awake() {
@@ -19,7 +19,7 @@ public class LampGlowController : MonoBehaviour {
 
 	public void SetFromStatus(float remaining) {
 		var fadeProgress = remaining < FadeDuration ? 1f - Mathf.Clamp01(remaining / FadeDuration) : 0f;
-		_light2D.intensity = Mathf.Lerp(StartIntensity, 0f, fadeProgress);
+		_light2D.intensity = Mathf.Lerp(ModSettings.GlowLightIntensity, 0f, fadeProgress);
 		_light2D.enabled = remaining > 0f;
 	}
 

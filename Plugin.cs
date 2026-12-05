@@ -23,6 +23,8 @@ public class Plugin : BaseUnityPlugin {
 		Logger = base.Logger;
 		Instance = this;
 
+		ModSettings.Register(Config);
+
 		_harmony.PatchAll();
 		Logger.LogInfo($"Plugin {PName} is loaded!");
 
