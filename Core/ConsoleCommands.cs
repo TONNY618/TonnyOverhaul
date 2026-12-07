@@ -43,6 +43,7 @@ public static class ConsoleCommands {
 					$"Set remaining seconds: {glow.RemainingSeconds:0.#}s, stacks: {glow.Stacks}"
 				);
 			},
+			isCheat: true,
 			new Dictionary<int, List<string>> {
 				[0] = ["15", "30", "60", "clear"],
 				[1] = ["1", "3", "5"],

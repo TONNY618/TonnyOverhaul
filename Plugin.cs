@@ -3,6 +3,7 @@ using BepInEx.Logging;
 using CUCoreLib.Helpers;
 using HarmonyLib;
 using TonnyOverhaul.Core;
+using TonnyOverhaul.Core.Helpers;
 using TonnyOverhaul.Features.Bioluminescence;
 using TonnyOverhaul.Features.Crates;
 using TonnyOverhaul.Features.Cryolite;
@@ -38,8 +39,8 @@ public class Plugin : BaseUnityPlugin {
 
 			if (body.limbs == null) return;
 			foreach (var limb in body.limbs) {
-				if (limb != null)
-					limb.GetStatus<GlassShardsLimbStatus>().IrritationTimer = 0f;
+				if (limb != null && limb.TryGetStatus<GlassShardsLimbStatus>(out var shards))
+					shards.IrritationTimer = 0f;
 			}
 		};
 

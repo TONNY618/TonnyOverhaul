@@ -53,8 +53,9 @@ internal static class BodyStatusPatches {
 		foreach (var limb in __instance.limbs) {
 			if (limb == null) continue;
 
-			var shards = limb.GetStatus<GlassShardsLimbStatus>();
-			if (!(shards.IrritationTimer > 0f)) continue;
+			if (!limb.TryGetStatus<GlassShardsLimbStatus>(out var shards) || shards.IrritationTimer <= 0f)
+				continue;
+
 			shards.IrritationTimer = Mathf.Max(0f, shards.IrritationTimer - Time.deltaTime);
 			limb.pain += 2f * Time.deltaTime;
 		}

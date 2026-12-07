@@ -4,10 +4,10 @@ namespace TonnyOverhaul.Core.Helpers;
 
 public static class DevHelpers {
 	public static void GiveStartingItems(string[] items) {
-		CUCoreUtils.CallWhen(CUCoreUtils.IsInWorld, () => {
+		CUCoreUtils.OnRunStart += () => {
 			foreach (var item in items) {
 				CUCoreUtils.GiveItem(item, 1);
 			}
-		});
+		};
 	}
 }
