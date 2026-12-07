@@ -1,9 +1,11 @@
 using BepInEx;
 using BepInEx.Logging;
 using CUCoreLib.Helpers;
+using CUCoreLib.Registries;
 using HarmonyLib;
 using TonnyOverhaul.Core;
 using TonnyOverhaul.Core.Helpers;
+using TonnyOverhaul.Core.Saving;
 using TonnyOverhaul.Features.Bioluminescence;
 using TonnyOverhaul.Features.Crates;
 using TonnyOverhaul.Features.Cryolite;
@@ -43,6 +45,8 @@ public class Plugin : BaseUnityPlugin {
 					shards.IrritationTimer = 0f;
 			}
 		};
+
+		SaveRegistry.RegisterGlobalProvider("to.runStats", new RunStatsSaveProvider());
 
 		// foreach (var res in Resources.LoadAll<GameObject>("")) {
 		// 	if (res.name.ToLower().Contains("pear")) {

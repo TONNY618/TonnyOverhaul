@@ -32,7 +32,7 @@
     "toLampTuneGuide": "Click all loose contacts to calibrate the lamp.\n{0}s",
     "toLampCalibrated": "The lamp is calibrated.",
     "toLampCalibrationFailed": "You failed the calibration.",
-    "toInspectGlow": "Glow: {0}s (stacks: {1})",
+    "toInspectGlow": "Glow: {0}s (stacks: {1}). Total lamps eaten: {2}.",
     "toInspectGlowNone": "No active glow."
   },
   "log": {},
@@ -52,7 +52,9 @@
     "to.inspectGlowKey": "Check glow status key",
     "to.inspectGlowKeydsc": "Shows remaining glow duration in a toast alert.",
     "to.pulseKey": "Trigger strange lamp sound",
-    "to.pulseKeydsc": "Plays the strange lamp sound on press."
+    "to.pulseKeydsc": "Plays the strange lamp sound on press.",
+    "to.inspectMinesTriggeredKey": "Check amount of mines triggered",
+    "to.inspectMinesTriggeredKeydsc": "Shows the number of light mines that have been triggered during this run."
   },
   "liquid": {
     "toGlowJuice": "Luminescent nectar",

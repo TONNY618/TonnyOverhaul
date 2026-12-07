@@ -101,6 +101,8 @@ public class LightMineTrap : MonoBehaviour {
 		Instantiate(Resources.Load<GameObject>("DustBig"), transform.position, Quaternion.identity);
 		PlayerCamera.main.shaker.Shake(120f);
 
+		RunStats.MinesTriggered += 1;
+
 		if (!_plr.alive ||
 		    Vector2.Distance(transform.position, _plr.transform.position) > effectRadius ||
 		    Physics2D.Linecast(transform.position, _plr.transform.position, LayerMask.GetMask("Ground"))) return;

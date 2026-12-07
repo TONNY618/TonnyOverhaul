@@ -44,8 +44,11 @@ internal static class BodyStatusPatches {
 
 			if (Input.GetKeyDown(PluginConfig.InspectGlowKey))
 				CUCoreUtils.ShowAlert(hasGlow
-					? string.Format(LocaleRegistry.Get("other", "toInspectGlow", "Glow: {0}s (stacks: {1})"), glow.RemainingSeconds.ToString("0.0"), glow.Stacks)
+					? string.Format(LocaleRegistry.Get("other", "toInspectGlow", "Glow: {0}s (stacks: {1}). Total lamps eaten: {2}."), glow.RemainingSeconds.ToString("0.0"), glow.Stacks, RunStats.LampsEaten)
 					: LocaleRegistry.Get("other", "toInspectGlowNone", "No active glow."));
+
+			if (Input.GetKeyDown(PluginConfig.InspectMinesTriggeredKey))
+				CUCoreUtils.ShowAlert(RunStats.MinesTriggered.ToString());
 		}
 
 		if (__instance.limbs == null) return;

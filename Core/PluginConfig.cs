@@ -11,6 +11,7 @@ public static class PluginConfig {
 	public static int MaxGlowStacks = 10;
 	public static int TrapDifficulty = 1;
 	public static KeyCode InspectGlowKey = KeyCode.G;
+	public static KeyCode InspectMinesTriggeredKey = KeyCode.Y;
 	public static KeyCode PulseKey = KeyCode.H;
 
 	public static void Register(ConfigFile config) {
@@ -76,6 +77,15 @@ public static class PluginConfig {
 			category: Setting.SettingCategory.Input,
 			defaultValue: InspectGlowKey,
 			apply: key => InspectGlowKey = key
+		));
+
+		ModOptionsRegistry.Register(ModOptionDefinition.Keybind(
+			id: "to.inspectMinesTriggeredKey",
+			label: "Check amount of mines triggered",
+			description: "Shows the number of light mines that have been triggered during this run.",
+			category: Setting.SettingCategory.Input,
+			defaultValue: InspectMinesTriggeredKey,
+			apply: key => InspectMinesTriggeredKey = key
 		));
 
 		ModOptionsRegistry.Register(ModOptionDefinition.Keybind(

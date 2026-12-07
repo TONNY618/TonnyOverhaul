@@ -28,6 +28,8 @@ public static class LampContent {
 
 				if (AssetStore.CustomSound != null)
 					AssetStore.AudioSource.PlayOneShot(AssetStore.CustomSound);
+
+				RunStats.LampsEaten += 1;
 			},
 			usableOnLimb = true,
 			useLimbAction = (limb, item) => {
