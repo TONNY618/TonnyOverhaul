@@ -73,7 +73,8 @@ public static class LampContent {
 			SpawnFrequency = 1,
 			useAction = (body, item) => {
 				if (item.battery == null || !item.battery.hasBattery) {
-					PlayerCamera.main?.PlayUISound(PlayerCamera.UISoundType.Deny);
+					if (PlayerCamera.main != null)
+						PlayerCamera.main.PlayUISound(PlayerCamera.UISoundType.Deny);
 					return;
 				}
 

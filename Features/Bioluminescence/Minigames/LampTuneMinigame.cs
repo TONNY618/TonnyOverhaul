@@ -88,7 +88,7 @@ public sealed class LampTuneMinigame : CUCoreMinigameDefinition {
 			return;
 		}
 
-		if (session.CurrentItem?.battery == null || !session.CurrentItem.battery.hasBattery) {
+		if (session.CurrentItem == null || session.CurrentItem.battery == null || !session.CurrentItem.battery.hasBattery) {
 			session.Cancel();
 			return;
 		}
