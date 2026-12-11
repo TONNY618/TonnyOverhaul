@@ -31,7 +31,7 @@ public static class PluginConfig {
 			category: tab,
 			defaultValue: glowLightCfg.Value,
 			apply: value => EnableLampGlowLight = value
-		));
+		).LocalOnly());
 
 		ModOptionsRegistry.Register(ModOptionDefinition.Float(
 			id: "to.glowIntensity",
@@ -43,7 +43,7 @@ public static class PluginConfig {
 			max: 5f,
 			apply: value => GlowLightIntensity = value,
 			formatValue: value => Mathf.RoundToInt(value / 2.5f * 100f) + "%"
-		));
+		).LocalOnly());
 
 		ModOptionsRegistry.Register(ModOptionDefinition.Int(
 			id: "to.maxGlowStacks",

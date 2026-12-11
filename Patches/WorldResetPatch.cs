@@ -3,8 +3,11 @@ using TonnyOverhaul.Core;
 
 namespace TonnyOverhaul.Patches;
 
-[HarmonyPatch(typeof(WorldGeneration), "Start")]
+[HarmonyPatch]
 public static class WorldResetPatch {
-	[HarmonyPrefix]
+	[HarmonyPatch(typeof(WorldGeneration), "Start"), HarmonyPrefix]
 	private static void ResetBeforeLoad() => RunStats.Reset();
+
+	[HarmonyPatch(typeof(WorldGeneration), "Clear"), HarmonyPrefix]
+	private static void ClearLayerState() => ModNet.ResetWorldState();
 }

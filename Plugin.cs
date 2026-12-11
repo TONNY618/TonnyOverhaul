@@ -4,7 +4,6 @@ using CUCoreLib.Helpers;
 using CUCoreLib.Registries;
 using HarmonyLib;
 using TonnyOverhaul.Core;
-using TonnyOverhaul.Core.Helpers;
 using TonnyOverhaul.Core.Saving;
 using TonnyOverhaul.Features.Bioluminescence;
 using TonnyOverhaul.Features.Crates;
@@ -30,6 +29,7 @@ public class Plugin : BaseUnityPlugin {
 		Instance = this;
 
 		PluginConfig.Register(Config);
+		ModNet.Register();
 
 		_harmony.PatchAll();
 		Logger.LogInfo($"Plugin {PName} is loaded!");

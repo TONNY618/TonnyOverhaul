@@ -1,10 +1,10 @@
 using System.IO;
 using CUCoreLib.Data;
 using CUCoreLib.Helpers;
+using CUCoreLib.Networking;
 using CUCoreLib.Registries;
 using TonnyOverhaul.Core;
 using TonnyOverhaul.Features.Bioluminescence.Minigames;
-using TonnyOverhaul.Features.GlassShards;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -22,26 +22,25 @@ public static class LampContent {
 			usable = true,
 			useAction = (body, item) => {
 				item.condition -= 1f;
-				var glow = body.GetStatus<LampGlowStatus>();
-				glow.RemainingSeconds += 5f;
-				glow.Stacks++;
 
-				if (AssetStore.CustomSound != null)
-					AssetStore.AudioSource.PlayOneShot(AssetStore.CustomSound);
-
-				RunStats.LampsEaten += 1;
+				ModNet.GrantLampGlow(body,
+					seconds: 5f,
+					stacks: 1,
+					countEaten: true,
+					soundPos: body.transform.position
+				);
 			},
 			usableOnLimb = true,
 			useLimbAction = (limb, item) => {
-				limb.shrapnel += 5;
-				limb.skinHealth -= 30;
-				limb.muscleHealth -= 5;
-				limb.pain += 50;
-				limb.bleedAmount += 15;
 				item.condition -= 1f;
-				Sound.Play("bulbbreak", limb.transform.position);
 
-				limb.GetStatus<GlassShardsLimbStatus>().IrritationTimer = 15f;
+				MultiplayerApi.Apply(limb, "skinHealth", -30f);
+				MultiplayerApi.Apply(limb, "muscleHealth", -5f);
+				MultiplayerApi.Apply(limb, "pain", 50f);
+				MultiplayerApi.Apply(limb, "bleedAmount", 15f);
+				ModNet.ApplyGlassShards(limb, shrapnelDelta: 5, irritationSeconds: 15f);
+
+				ModNet.PlaySoundEverywhere("bulbbreak", limb.transform.position);
 			},
 		}, AssetStore.LampSprite);
 
@@ -92,14 +91,17 @@ public static class LampContent {
 			injectionSickness = 0,
 			onDrink = (ml, body) => {
 				var sip = ml * 0.01f;
-				var glow = body.GetStatus<LampGlowStatus>();
-				glow.RemainingSeconds += 10f * sip;
 
-				if (AssetStore.CustomSound != null && sip >= 1)
-					AssetStore.AudioSource.PlayOneShot(AssetStore.CustomSound);
+				ModNet.GrantLampGlow(
+					body,
+					seconds: 10f * sip,
+					stacks: 0,
+					countEaten: false,
+					soundPos: sip >= 1f ? body.transform.position : null
+				);
 			},
 			onInject = (ml, limb) => {
-				limb.pain -= ml * 2;
+				MultiplayerApi.Apply(limb, "pain", -(ml * 2f));
 			},
 			qualities = [
 				CUCoreUtils.CreateCraftingQuality("water", 0.5f),

@@ -40,7 +40,7 @@ internal static class BodyStatusPatches {
 
 		if (!PauseHandler.paused && CUCoreUtils.TryGetBody(out var localBody) && __instance == localBody && !InputHelpers.IsTypingInUi()) {
 			if (Input.GetKeyDown(PluginConfig.PulseKey) && AssetStore.CustomSound != null)
-				AssetStore.AudioSource.PlayOneShot(AssetStore.CustomSound);
+				ModNet.PlayCustomLampSound(localBody.transform.position);
 
 			if (Input.GetKeyDown(PluginConfig.InspectGlowKey))
 				CUCoreUtils.ShowAlert(hasGlow
@@ -60,7 +60,9 @@ internal static class BodyStatusPatches {
 				continue;
 
 			shards.IrritationTimer = Mathf.Max(0f, shards.IrritationTimer - Time.deltaTime);
-			limb.pain += 2f * Time.deltaTime;
+
+			if (ModNet.IsAuthority)
+				limb.pain += 2f * Time.deltaTime;
 		}
 	}
 

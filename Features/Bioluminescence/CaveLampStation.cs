@@ -1,6 +1,7 @@
+using System;
 using CUCoreLib.Helpers;
+using CUCoreLib.Networking;
 using TonnyOverhaul.Core;
-using TonnyOverhaul.Features.GlassShards;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -9,7 +10,8 @@ namespace TonnyOverhaul.Features.Bioluminescence;
 public class CaveLampStation : MonoBehaviour {
 	private BuildingEntity _building = null!;
 	private Light2D? _light;
-	private bool _depleted;
+
+	public bool IsDepleted {get; private set;}
 
 	private void Awake() {
 		_building = GetComponent<BuildingEntity>();
@@ -26,38 +28,55 @@ public class CaveLampStation : MonoBehaviour {
 		_light.pointLightOuterRadius = 20f;
 	}
 
-	public void OnUse() {
-		if (!CUCoreUtils.TryGetBody(out var player) || _depleted) return;
+	private void OnEnable() {
+		if (!ModNet.ActiveStations.Contains(this))
+			ModNet.ActiveStations.Add(this);
 
-		_depleted = true;
+		foreach (var pos in ModNet.DepletedShrines) {
+			if (((Vector2) transform.position - pos).sqrMagnitude <= 2.25f) {
+				ApplyDepletedVisual();
+				break;
+			}
+		}
+	}
+
+	private void OnDisable() => ModNet.ActiveStations.Remove(this);
+
+	public void OnUse() {
+		if (IsDepleted) return;
+
+		ModNet.RequestUseShrine(transform.position);
+	}
+
+	internal void MarkDepletedHost() => IsDepleted = true;
+
+	internal void ApplyDepletedVisual() {
+		IsDepleted = true;
+
 		if (_light != null)
 			_light.intensity = 0.25f;
-
-		var glow = player.GetStatus<LampGlowStatus>();
-		glow.RemainingSeconds += 25f;
-		glow.Stacks++;
-
-		var sound = AssetStore.CustomSound;
-		if (sound != null)
-			AssetStore.AudioSource.PlayOneShot(sound);
 
 		if (TryGetComponent<UsableObject>(out var usable))
 			Destroy(usable);
 	}
 
 	private void OnDestroy() {
-		if (_building == null || _building.GetHealth() >= 0.5f) return;
+		if (_building == null || _building.GetHealth() >= 0.5f ||
+		    WorldGeneration.world != null && WorldGeneration.world.generatingWorld) return;
 
 		Sound.Play("bulbbreak", transform.position);
 
-		if (!CUCoreUtils.TryGetBody(out var player) || Vector2.Distance(transform.position, player.transform.position) > 3f) return;
+		if (!ModNet.IsAuthority) return;
 
-		var head = System.Array.Find(player.limbs, l => l.isHead);
-		if (head == null) return;
+		foreach (var (_, plr) in ModNet.EnumeratePlayers()) {
+			if (Vector2.Distance(transform.position, plr.transform.position) > 3f) continue;
 
-		head.shrapnel += 2;
-		head.skinHealth -= 15f;
-		head.pain += 25f;
-		head.GetStatus<GlassShardsLimbStatus>().IrritationTimer = 10f;
+			var head = Array.Find(plr.limbs, l => l.isHead);
+			if (head == null || head.dismembered) continue;
+
+			MultiplayerApi.Apply(head, "skinHealth", -15f);
+			MultiplayerApi.Apply(head, "pain", 25f);
+			ModNet.ApplyGlassShards(head, shrapnelDelta: 2, irritationSeconds: 10f);
+		}
 	}
 }

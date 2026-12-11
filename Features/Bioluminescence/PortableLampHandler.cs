@@ -1,4 +1,6 @@
+using System;
 using CUCoreLib.Helpers;
+using CUCoreLib.Networking;
 using CUCoreLib.Registries;
 using TonnyOverhaul.Core;
 using UnityEngine;
@@ -12,7 +14,6 @@ public class PortableLampHandler : MonoBehaviour {
 	private Light2D _light2D = null!;
 	private AudioSource _humAudio = null!;
 	private float _flickerTimer;
-	private BatteryItem _battery = null!;
 
 	private void Awake() {
 		_item = GetComponent<Item>();
@@ -29,10 +30,7 @@ public class PortableLampHandler : MonoBehaviour {
 
 	private void Start() {
 		_light2D = GetComponentInChildren<Light2D>();
-		_battery = GetComponent<BatteryItem>();
-
 		if (_light2D != null && _humAudio != null) return;
-
 		enabled = false;
 	}
 
@@ -76,35 +74,46 @@ public class PortableLampHandler : MonoBehaviour {
 		_light2D.enabled = false;
 		_humAudio.Stop();
 
-		if (!CUCoreUtils.TryGetBody(out var player) ||
-		    Vector2.Distance(transform.position, player.transform.position) > 3f) return;
+		if (ModNet.IsAuthority) {
+			foreach (var (_, player) in ModNet.EnumeratePlayers()) {
+				if (Vector2.Distance(transform.position, player.transform.position) <= 3f)
+					HurtPlayer(player);
+			}
+		} else if (CUCoreUtils.TryGetBody(out var local) &&
+		           Vector2.Distance(transform.position, local.transform.position) <= 3f) {
+			HurtPlayer(local);
+		}
+	}
 
-		player.happiness -= 10f;
-		CUCoreUtils.ShowAlert(LocaleRegistry.Get("other", "toLampShattered", "The lamp shattered in front of you!"));
+	private static void HurtPlayer(Body player) {
+		MultiplayerApi.Apply(player, "happiness", -10f);
 
-		var head = System.Array.Find(player.limbs, l => l.name.ToLower().Contains("head"));
+		if (CUCoreUtils.TryGetBody(out var local) && player == local) {
+			CUCoreUtils.ShowAlert(LocaleRegistry.Get("other", "toLampShattered", "The lamp shattered in front of you!"));
+			MoodleRegistry.AddMoodle(
+				intensity: 1,
+				iconId: "pain",
+				name: LocaleRegistry.Get("moodle", "toShatteredGlass", "Shattered Glass"),
+				description: LocaleRegistry.Get("moodle", "toShatteredGlassdsc", "A lamp burst right in your face."),
+				critical: false,
+				important: false,
+				key: "tonnyoverhaul.shattered",
+				holdSeconds: 4f
+			);
+		}
 
-		if (head == null) return;
+		var head = Array.Find(player.limbs, l => l.isHead);
+		if (head == null || head.dismembered) return;
 
-		head.shrapnel += 1;
-		head.skinHealth -= 10;
-		head.muscleHealth -= 1;
-		head.pain += 20;
-		head.bleedAmount += 5;
-
-		MoodleRegistry.AddMoodle(
-			intensity: 1,
-			iconId: "pain",
-			name: LocaleRegistry.Get("moodle", "toShatteredGlass", "Shattered Glass"),
-			description: LocaleRegistry.Get("moodle", "toShatteredGlassdsc", "A lamp burst right in your face."),
-			critical: false,
-			important: false,
-			key: "tonnyoverhaul.shattered",
-			holdSeconds: 4f
-		);
+		MultiplayerApi.Apply(head, "skinHealth", -10f);
+		MultiplayerApi.Apply(head, "muscleHealth", -1f);
+		MultiplayerApi.Apply(head, "pain", 20f);
+		MultiplayerApi.Apply(head, "bleedAmount", 5f);
+		ModNet.ApplyGlassShards(head, shrapnelDelta: 1, irritationSeconds: 0f);
 	}
 
 	private void OnDestroy() {
-		_humAudio.Stop();
+		if (_humAudio != null)
+			_humAudio.Stop();
 	}
 }

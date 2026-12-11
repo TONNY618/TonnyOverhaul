@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CUCoreLib.Helpers;
+using CUCoreLib.Networking;
 using CUCoreLib.Registries;
 using TonnyOverhaul.Core;
 using UnityEngine;
@@ -125,7 +126,7 @@ public sealed class LampTuneMinigame : CUCoreMinigameDefinition {
 			case CUCoreMinigameEndReason.Completed: {
 				if (session.CurrentItem != null) {
 					if (session.CurrentItem.condition <= 0.5f)
-						session.Body.happiness += 2f;
+						MultiplayerApi.Apply(session.Body, "happiness", 2f);
 
 					session.CurrentItem.condition = Mathf.Min(1f, session.CurrentItem.condition + 0.35f);
 				}

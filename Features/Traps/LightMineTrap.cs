@@ -1,8 +1,7 @@
 using System.Collections;
 using CUCoreLib.Helpers;
+using CUCoreLib.Networking;
 using TonnyOverhaul.Core;
-using TonnyOverhaul.Features.Bioluminescence;
-using TonnyOverhaul.Features.GlassShards;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -17,8 +16,6 @@ public class LightMineTrap : MonoBehaviour {
 	private Light2D? _light;
 	private bool _armed;
 	private bool _detonated;
-
-	private Body _plr = null!;
 
 	private float CurrentDistance => PluginConfig.TrapDifficulty switch {
 		0 => triggerDistance * 0.75f,
@@ -46,28 +43,41 @@ public class LightMineTrap : MonoBehaviour {
 		_light.pointLightOuterRadius = 8f;
 	}
 
-	private void Start() {
-		if (WorldGeneration.world == null || PlayerCamera.main == null || PlayerCamera.main.body == null || _light == null) {
-			enabled = false;
-			return;
-		}
+	private void OnEnable() {
+		if (!ModNet.ActiveMines.Contains(this))
+			ModNet.ActiveMines.Add(this);
+	}
 
-		_plr = PlayerCamera.main.body;
+	private void OnDisable() => ModNet.ActiveMines.Remove(this);
+
+	private void Start() {
+		if (WorldGeneration.world == null || _light == null)
+			enabled = false;
 	}
 
 	private void Update() {
-		if (_detonated || _armed ||
+		if (!ModNet.IsAuthority || _detonated || _armed ||
 		    WorldGeneration.world.generatingWorld) return;
 
-		if (!_plr.alive ||
-		    Vector2.Distance(transform.position, _plr.transform.position) > CurrentDistance ||
-		    Physics2D.Linecast(transform.position, _plr.transform.position, LayerMask.GetMask("Ground"))) return;
+		foreach (var (_, player) in ModNet.EnumeratePlayers()) {
+			if (!player.alive ||
+			    Vector2.Distance(transform.position, player.transform.position) > CurrentDistance ||
+			    Physics2D.Linecast(transform.position, player.transform.position, LayerMask.GetMask("Ground"))) continue;
 
+			_armed = true;
+			ModNet.BroadcastMineArm(transform.position);
+			break;
+		}
+	}
+
+	internal void BeginArmClientVisuals() {
+		if (_detonated) return;
+
+		_armed = true;
 		StartCoroutine(ArmAndDetonateRoutine());
 	}
 
 	private IEnumerator ArmAndDetonateRoutine() {
-		_armed = true;
 		Sound.Play("mine", transform.position);
 
 		var elapsed = 0f;
@@ -80,9 +90,10 @@ public class LightMineTrap : MonoBehaviour {
 			yield return null;
 		}
 
-		if (_detonated) yield break;
-		Detonate();
-		Destroy(gameObject);
+		if (_detonated || !ModNet.IsAuthority) yield break;
+
+		ApplyMineDamageOnAuthority();
+		ModNet.BroadcastMineDetonate(transform.position);
 	}
 
 	private void OnDestroy() {
@@ -90,42 +101,52 @@ public class LightMineTrap : MonoBehaviour {
 		    WorldGeneration.world.generatingWorld ||
 		    _building.GetHealth() >= 0.5f) return;
 
-		Detonate();
+		_detonated = true;
+		PlayBreakEffectsLocal();
+
+		if (ModNet.IsAuthority)
+			ApplyMineDamageOnAuthority();
 	}
 
-	private void Detonate() {
+	internal void ExecuteDetonateVisualsAndDestroy() {
 		if (_detonated) return;
 		_detonated = true;
 
+		PlayBreakEffectsLocal();
+		Destroy(gameObject);
+	}
+
+	private void PlayBreakEffectsLocal() {
 		Sound.Play("bulbbreak", transform.position);
 		Instantiate(Resources.Load<GameObject>("DustBig"), transform.position, Quaternion.identity);
-		PlayerCamera.main.shaker.Shake(120f);
 
+		if (CUCoreUtils.TryGetBody(out var local) && Vector2.Distance(transform.position, local.transform.position) <= effectRadius * 2f)
+			PlayerCamera.main.shaker.Shake(120f);
+	}
+
+	private void ApplyMineDamageOnAuthority() {
 		RunStats.MinesTriggered += 1;
+		ModNet.BroadcastStats();
 
-		if (!_plr.alive ||
-		    Vector2.Distance(transform.position, _plr.transform.position) > effectRadius ||
-		    Physics2D.Linecast(transform.position, _plr.transform.position, LayerMask.GetMask("Ground"))) return;
+		foreach (var (cid, player) in ModNet.EnumeratePlayers()) {
+			if (!player.alive ||
+			    Vector2.Distance(transform.position, player.transform.position) > effectRadius ||
+			    Physics2D.Linecast(transform.position, player.transform.position, LayerMask.GetMask("Ground"))) continue;
 
-		_plr.eyePanicTime = 1.5f;
-		_plr.happiness -= 6f;
-		_plr.Ragdoll();
-		_plr.shock = Mathf.Max(_plr.shock, 30f);
-		_plr.rb.AddForce(((Vector2) _plr.transform.position - (Vector2) transform.position).normalized * 400f, ForceMode2D.Impulse);
+			var impulse = ((Vector2) player.transform.position - (Vector2) transform.position).normalized * 400f;
+			MultiplayerApi.Apply(player, "happiness", -6f);
+			ModNet.BroadcastMineHitFeedback(cid, impulse);
+			ModNet.GrantLampGlow(player, seconds: 20f, stacks: 1, countEaten: false);
 
-		var glow = _plr.GetStatus<LampGlowStatus>();
-		glow.RemainingSeconds += 20f;
-		glow.Stacks++;
+			var limb = player.GetClosestLimb(transform.position);
+			if (limb == null || limb.dismembered) continue;
 
-		var limb = _plr.GetClosestLimb(transform.position);
-		if (limb == null || limb.dismembered) return;
-
-		var armor = limb.GetArmorReduction();
-		limb.DamageWearables(0.2f);
-		limb.shrapnel += 5;
-		limb.skinHealth -= 20f / armor;
-		limb.pain += 30f / armor;
-		limb.bleedAmount += 6f / armor;
-		limb.GetStatus<GlassShardsLimbStatus>().IrritationTimer = 10f;
+			var armor = limb.GetArmorReduction();
+			limb.DamageWearables(0.2f);
+			MultiplayerApi.Apply(limb, "skinHealth", -(20f / armor));
+			MultiplayerApi.Apply(limb, "pain", 30f / armor);
+			MultiplayerApi.Apply(limb, "bleedAmount", 6f / armor);
+			ModNet.ApplyGlassShards(limb, shrapnelDelta: 5, irritationSeconds: 10f);
+		}
 	}
 }
