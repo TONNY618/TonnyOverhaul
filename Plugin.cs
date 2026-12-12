@@ -4,6 +4,7 @@ using CUCoreLib.Helpers;
 using CUCoreLib.Registries;
 using HarmonyLib;
 using TonnyOverhaul.Core;
+using TonnyOverhaul.Core.Net;
 using TonnyOverhaul.Core.Saving;
 using TonnyOverhaul.Features.Bioluminescence;
 using TonnyOverhaul.Features.Crates;
@@ -29,7 +30,15 @@ public class Plugin : BaseUnityPlugin {
 		Instance = this;
 
 		PluginConfig.Register(Config);
-		ModNet.Register();
+
+		NetSfx.RegisterNet();
+		NetSfx.RegisterClip("custom_lamp", () => AssetStore.CustomSound);
+
+		RunStats.RegisterNet();
+		LampGlowNet.RegisterNet();
+		CaveLampStationNet.RegisterNet();
+		GlassShardsNet.RegisterNet();
+		LightMineTrapNet.RegisterNet();
 
 		_harmony.PatchAll();
 		Logger.LogInfo($"Plugin {PName} is loaded!");

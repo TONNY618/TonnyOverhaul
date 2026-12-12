@@ -4,7 +4,9 @@ using CUCoreLib.Helpers;
 using CUCoreLib.Networking;
 using CUCoreLib.Registries;
 using TonnyOverhaul.Core;
+using TonnyOverhaul.Core.Net;
 using TonnyOverhaul.Features.Bioluminescence.Minigames;
+using TonnyOverhaul.Features.GlassShards;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -23,7 +25,7 @@ public static class LampContent {
 			useAction = (body, item) => {
 				item.condition -= 1f;
 
-				ModNet.GrantLampGlow(body,
+				LampGlowNet.GrantLampGlow(body,
 					seconds: 5f,
 					stacks: 1,
 					countEaten: true,
@@ -38,9 +40,9 @@ public static class LampContent {
 				MultiplayerApi.Apply(limb, "muscleHealth", -5f);
 				MultiplayerApi.Apply(limb, "pain", 50f);
 				MultiplayerApi.Apply(limb, "bleedAmount", 15f);
-				ModNet.ApplyGlassShards(limb, shrapnelDelta: 5, irritationSeconds: 15f);
+				GlassShardsNet.ApplyGlassShards(limb, shrapnelDelta: 5, irritationSeconds: 15f);
 
-				ModNet.PlaySoundEverywhere("bulbbreak", limb.transform.position);
+				NetSfx.PlaySoundEverywhere("bulbbreak", limb.transform.position);
 			},
 		}, AssetStore.LampSprite);
 
@@ -92,7 +94,7 @@ public static class LampContent {
 			onDrink = (ml, body) => {
 				var sip = ml * 0.01f;
 
-				ModNet.GrantLampGlow(
+				LampGlowNet.GrantLampGlow(
 					body,
 					seconds: 10f * sip,
 					stacks: 0,

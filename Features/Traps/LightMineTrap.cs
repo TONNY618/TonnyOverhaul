@@ -2,6 +2,9 @@ using System.Collections;
 using CUCoreLib.Helpers;
 using CUCoreLib.Networking;
 using TonnyOverhaul.Core;
+using TonnyOverhaul.Core.Net;
+using TonnyOverhaul.Features.Bioluminescence;
+using TonnyOverhaul.Features.GlassShards;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -44,11 +47,11 @@ public class LightMineTrap : MonoBehaviour {
 	}
 
 	private void OnEnable() {
-		if (!ModNet.ActiveMines.Contains(this))
-			ModNet.ActiveMines.Add(this);
+		if (!LightMineTrapNet.ActiveMines.Contains(this))
+			LightMineTrapNet.ActiveMines.Add(this);
 	}
 
-	private void OnDisable() => ModNet.ActiveMines.Remove(this);
+	private void OnDisable() => LightMineTrapNet.ActiveMines.Remove(this);
 
 	private void Start() {
 		if (WorldGeneration.world == null || _light == null)
@@ -56,16 +59,16 @@ public class LightMineTrap : MonoBehaviour {
 	}
 
 	private void Update() {
-		if (!ModNet.IsAuthority || _detonated || _armed ||
+		if (!NetPlayers.IsAuthority || _detonated || _armed ||
 		    WorldGeneration.world.generatingWorld) return;
 
-		foreach (var (_, player) in ModNet.EnumeratePlayers()) {
+		foreach (var (_, player) in NetPlayers.EnumeratePlayers()) {
 			if (!player.alive ||
 			    Vector2.Distance(transform.position, player.transform.position) > CurrentDistance ||
 			    Physics2D.Linecast(transform.position, player.transform.position, LayerMask.GetMask("Ground"))) continue;
 
 			_armed = true;
-			ModNet.BroadcastMineArm(transform.position);
+			LightMineTrapNet.BroadcastMineArm(transform.position);
 			break;
 		}
 	}
@@ -90,10 +93,10 @@ public class LightMineTrap : MonoBehaviour {
 			yield return null;
 		}
 
-		if (_detonated || !ModNet.IsAuthority) yield break;
+		if (_detonated || !NetPlayers.IsAuthority) yield break;
 
 		ApplyMineDamageOnAuthority();
-		ModNet.BroadcastMineDetonate(transform.position);
+		LightMineTrapNet.BroadcastMineDetonate(transform.position);
 	}
 
 	private void OnDestroy() {
@@ -104,7 +107,7 @@ public class LightMineTrap : MonoBehaviour {
 		_detonated = true;
 		PlayBreakEffectsLocal();
 
-		if (ModNet.IsAuthority)
+		if (NetPlayers.IsAuthority)
 			ApplyMineDamageOnAuthority();
 	}
 
@@ -120,23 +123,24 @@ public class LightMineTrap : MonoBehaviour {
 		Sound.Play("bulbbreak", transform.position);
 		Instantiate(Resources.Load<GameObject>("DustBig"), transform.position, Quaternion.identity);
 
-		if (CUCoreUtils.TryGetBody(out var local) && Vector2.Distance(transform.position, local.transform.position) <= effectRadius * 2f)
+		if (PlayerCamera.main != null && CUCoreUtils.TryGetBody(out var local) &&
+		    Vector2.Distance(transform.position, local.transform.position) <= effectRadius * 2f)
 			PlayerCamera.main.shaker.Shake(120f);
 	}
 
 	private void ApplyMineDamageOnAuthority() {
 		RunStats.MinesTriggered += 1;
-		ModNet.BroadcastStats();
+		RunStats.BroadcastStats();
 
-		foreach (var (cid, player) in ModNet.EnumeratePlayers()) {
+		foreach (var (cid, player) in NetPlayers.EnumeratePlayers()) {
 			if (!player.alive ||
 			    Vector2.Distance(transform.position, player.transform.position) > effectRadius ||
 			    Physics2D.Linecast(transform.position, player.transform.position, LayerMask.GetMask("Ground"))) continue;
 
 			var impulse = ((Vector2) player.transform.position - (Vector2) transform.position).normalized * 400f;
 			MultiplayerApi.Apply(player, "happiness", -6f);
-			ModNet.BroadcastMineHitFeedback(cid, impulse);
-			ModNet.GrantLampGlow(player, seconds: 20f, stacks: 1, countEaten: false);
+			LightMineTrapNet.BroadcastMineHitFeedback(cid, impulse);
+			LampGlowNet.GrantLampGlow(player, seconds: 20f, stacks: 1, countEaten: false);
 
 			var limb = player.GetClosestLimb(transform.position);
 			if (limb == null || limb.dismembered) continue;
@@ -146,7 +150,7 @@ public class LightMineTrap : MonoBehaviour {
 			MultiplayerApi.Apply(limb, "skinHealth", -(20f / armor));
 			MultiplayerApi.Apply(limb, "pain", 30f / armor);
 			MultiplayerApi.Apply(limb, "bleedAmount", 6f / armor);
-			ModNet.ApplyGlassShards(limb, shrapnelDelta: 5, irritationSeconds: 10f);
+			GlassShardsNet.ApplyGlassShards(limb, shrapnelDelta: 5, irritationSeconds: 10f);
 		}
 	}
 }

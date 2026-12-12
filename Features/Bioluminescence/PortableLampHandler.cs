@@ -3,6 +3,8 @@ using CUCoreLib.Helpers;
 using CUCoreLib.Networking;
 using CUCoreLib.Registries;
 using TonnyOverhaul.Core;
+using TonnyOverhaul.Core.Net;
+using TonnyOverhaul.Features.GlassShards;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using Random = UnityEngine.Random;
@@ -74,8 +76,8 @@ public class PortableLampHandler : MonoBehaviour {
 		_light2D.enabled = false;
 		_humAudio.Stop();
 
-		if (ModNet.IsAuthority) {
-			foreach (var (_, player) in ModNet.EnumeratePlayers()) {
+		if (NetPlayers.IsAuthority) {
+			foreach (var (_, player) in NetPlayers.EnumeratePlayers()) {
 				if (Vector2.Distance(transform.position, player.transform.position) <= 3f)
 					HurtPlayer(player);
 			}
@@ -109,7 +111,7 @@ public class PortableLampHandler : MonoBehaviour {
 		MultiplayerApi.Apply(head, "muscleHealth", -1f);
 		MultiplayerApi.Apply(head, "pain", 20f);
 		MultiplayerApi.Apply(head, "bleedAmount", 5f);
-		ModNet.ApplyGlassShards(head, shrapnelDelta: 1, irritationSeconds: 0f);
+		GlassShardsNet.ApplyGlassShards(head, shrapnelDelta: 1, irritationSeconds: 0f);
 	}
 
 	private void OnDestroy() {

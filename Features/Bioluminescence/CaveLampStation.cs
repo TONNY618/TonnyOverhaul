@@ -1,7 +1,8 @@
 using System;
 using CUCoreLib.Helpers;
 using CUCoreLib.Networking;
-using TonnyOverhaul.Core;
+using TonnyOverhaul.Core.Net;
+using TonnyOverhaul.Features.GlassShards;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -29,10 +30,10 @@ public class CaveLampStation : MonoBehaviour {
 	}
 
 	private void OnEnable() {
-		if (!ModNet.ActiveStations.Contains(this))
-			ModNet.ActiveStations.Add(this);
+		if (!CaveLampStationNet.ActiveStations.Contains(this))
+			CaveLampStationNet.ActiveStations.Add(this);
 
-		foreach (var pos in ModNet.DepletedShrines) {
+		foreach (var pos in CaveLampStationNet.DepletedShrines) {
 			if (((Vector2) transform.position - pos).sqrMagnitude <= 2.25f) {
 				ApplyDepletedVisual();
 				break;
@@ -40,12 +41,12 @@ public class CaveLampStation : MonoBehaviour {
 		}
 	}
 
-	private void OnDisable() => ModNet.ActiveStations.Remove(this);
+	private void OnDisable() => CaveLampStationNet.ActiveStations.Remove(this);
 
 	public void OnUse() {
 		if (IsDepleted) return;
 
-		ModNet.RequestUseShrine(transform.position);
+		CaveLampStationNet.RequestUseShrine(transform.position);
 	}
 
 	internal void MarkDepletedHost() => IsDepleted = true;
@@ -66,9 +67,9 @@ public class CaveLampStation : MonoBehaviour {
 
 		Sound.Play("bulbbreak", transform.position);
 
-		if (!ModNet.IsAuthority) return;
+		if (!NetPlayers.IsAuthority) return;
 
-		foreach (var (_, plr) in ModNet.EnumeratePlayers()) {
+		foreach (var (_, plr) in NetPlayers.EnumeratePlayers()) {
 			if (Vector2.Distance(transform.position, plr.transform.position) > 3f) continue;
 
 			var head = Array.Find(plr.limbs, l => l.isHead);
@@ -76,7 +77,7 @@ public class CaveLampStation : MonoBehaviour {
 
 			MultiplayerApi.Apply(head, "skinHealth", -15f);
 			MultiplayerApi.Apply(head, "pain", 25f);
-			ModNet.ApplyGlassShards(head, shrapnelDelta: 2, irritationSeconds: 10f);
+			GlassShardsNet.ApplyGlassShards(head, shrapnelDelta: 2, irritationSeconds: 10f);
 		}
 	}
 }

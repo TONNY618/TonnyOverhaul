@@ -3,6 +3,7 @@ using CUCoreLib.Registries;
 using HarmonyLib;
 using TonnyOverhaul.Core;
 using TonnyOverhaul.Core.Helpers;
+using TonnyOverhaul.Core.Net;
 using TonnyOverhaul.Features.Bioluminescence;
 using TonnyOverhaul.Features.GlassShards;
 using UnityEngine;
@@ -40,7 +41,7 @@ internal static class BodyStatusPatches {
 
 		if (!PauseHandler.paused && CUCoreUtils.TryGetBody(out var localBody) && __instance == localBody && !InputHelpers.IsTypingInUi()) {
 			if (Input.GetKeyDown(PluginConfig.PulseKey) && AssetStore.CustomSound != null)
-				ModNet.PlayCustomLampSound(localBody.transform.position);
+				NetSfx.PlayCustomLampSound(localBody.transform.position);
 
 			if (Input.GetKeyDown(PluginConfig.InspectGlowKey))
 				CUCoreUtils.ShowAlert(hasGlow
@@ -61,7 +62,7 @@ internal static class BodyStatusPatches {
 
 			shards.IrritationTimer = Mathf.Max(0f, shards.IrritationTimer - Time.deltaTime);
 
-			if (ModNet.IsAuthority)
+			if (NetPlayers.IsAuthority)
 				limb.pain += 2f * Time.deltaTime;
 		}
 	}
