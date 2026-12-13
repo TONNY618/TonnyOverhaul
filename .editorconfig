@@ -25,3 +25,7 @@ trim_trailing_whitespace = false
 csharp_trailing_comma_in_multiline_lists = true
 csharp_trailing_comma_in_singleline_lists = false
 resharper_arrange_trailing_comma_in_multiline_lists_highlighting = hint
+dotnet_diagnostic.UNT0007.severity = warning
+dotnet_diagnostic.UNT0008.severity = warning
+dotnet_diagnostic.UNT0023.severity = warning
+dotnet_diagnostic.UNT0029.severity = warning

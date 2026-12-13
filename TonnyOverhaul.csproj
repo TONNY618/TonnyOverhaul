@@ -23,6 +23,10 @@
 	</ItemDefinitionGroup>
 	
 	<ItemGroup>
+		<PackageReference Include="Microsoft.Unity.Analyzers" Version="1.28.0">
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+			<PrivateAssets>all</PrivateAssets>
+		</PackageReference>
 		<Reference Include="0Harmony">
 			<HintPath>$(GameDir)\BepInEx\core\0Harmony.dll</HintPath>
 		</Reference>
