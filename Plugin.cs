@@ -1,7 +1,7 @@
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
-using UnityEngine;
+using TonnyOverhaul.Core;
 
 namespace TonnyOverhaul;
 
@@ -31,8 +31,6 @@ public class Plugin : BaseUnityPlugin {
 	}
 
 	private void Start() {
-	}
-
-	private void Update() {
+		AssetStore.Load();
 	}
 }
