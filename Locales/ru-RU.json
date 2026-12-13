@@ -1,0 +1,16 @@
+{
+  "item": {
+    "toCryoliteChunk": "Кусок криолита",
+    "toCryoliteChunkdsc": "Na3[AlF6]. Природный минерал, из которого можно получить немного жидкого криолита."
+  },
+  "building": {},
+  "moodle": {},
+  "other": {},
+  "log": {},
+  "command": {},
+  "option": {},
+  "liquid": {},
+  "title": {
+    "toCryolite": "Каменный криолит"
+  }
+}
