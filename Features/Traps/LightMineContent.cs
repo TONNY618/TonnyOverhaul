@@ -2,11 +2,12 @@ using System.IO;
 using CUCoreLib.Data;
 using CUCoreLib.Helpers;
 using CUCoreLib.Registries;
+using TonnyOverhaul.Core;
 
 namespace TonnyOverhaul.Features.Traps;
 
-public static class LightMineContent {
-	public static void Register() {
+public class LightMineContent : FeatureModule {
+	public override void Register() {
 		BuildingEntityRegistry.Register("toLightMine", new CustomBuildingEntityDefinition {
 			Name = "Unstable light mine",
 			Description = "A fragile glowing bulb wired as a proximity trap.",

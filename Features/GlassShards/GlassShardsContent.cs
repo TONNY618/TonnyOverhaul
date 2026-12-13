@@ -2,11 +2,12 @@ using System.IO;
 using CUCoreLib.Data;
 using CUCoreLib.Helpers;
 using CUCoreLib.Registries;
+using TonnyOverhaul.Core;
 
 namespace TonnyOverhaul.Features.GlassShards;
 
-public static class GlassShardsContent {
-	public static void Register() {
+public class GlassShardsContent : FeatureModule {
+	public override void Register() {
 		var irritationSprite = AssetLoader.LoadSpriteFromPluginFolder(Plugin.Instance, Path.Combine("Assets", "Sprites", "Moodles", "IrritationMoodle.png"), 100f);
 		MoodleRegistry.RegisterLimb<GlassShardsLimbStatus>((limb, status) => {
 			if (status.IrritationTimer <= 0f)

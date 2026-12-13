@@ -2,11 +2,12 @@ using System.IO;
 using CUCoreLib.Data;
 using CUCoreLib.Helpers;
 using CUCoreLib.Registries;
+using TonnyOverhaul.Core;
 
 namespace TonnyOverhaul.Features.Cryolite;
 
-public static class CryoliteContent {
-	public static void Register() {
+public class CryoliteContent : FeatureModule {
+	public override void Register() {
 		ItemRegistry.Register("toCryoliteChunk", new CustomItemInfo {
 			fullName = "Cryolite chunk",
 			description = "Na3[AlF6]. A natural mineral that can be processed into a small amount of liquid cryolite.",

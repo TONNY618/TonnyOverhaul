@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using CUCoreLib.Networking;
 using Newtonsoft.Json.Linq;
+using TonnyOverhaul.Core;
 using TonnyOverhaul.Core.Net;
 using UnityEngine;
 
 namespace TonnyOverhaul.Features.Bioluminescence;
 
-public static class CaveLampStationNet {
+public class CaveLampStationNet : FeatureModule {
 	private const string SyncModuleKey = "tonnyoverhaul.shrine";
 	private const string ChShrineRequest = "tonnyoverhaul.shrine.req";
 	private const string ChShrineDeplete = "tonnyoverhaul.shrine.deplete";
@@ -14,11 +15,9 @@ public static class CaveLampStationNet {
 	internal static readonly List<CaveLampStation> ActiveStations = [];
 	internal static readonly List<Vector2> DepletedShrines = [];
 
-	public static void ResetWorldState() {
-		DepletedShrines.Clear();
-	}
+	public static void ResetWorldState() {DepletedShrines.Clear();}
 
-	public static void RegisterNet() {
+	public override void RegisterNet() {
 		MultiplayerApi.RegisterSyncModule(SyncModuleKey, CaptureJoinSnapshot, ApplyJoinSnapshot);
 
 		MultiplayerApi.RegisterServerHandler(ChShrineRequest, payload => {

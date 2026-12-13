@@ -4,7 +4,7 @@ using TonnyOverhaul.Core.Net;
 
 namespace TonnyOverhaul.Core;
 
-public static class RunStats {
+public class RunStats : FeatureModule {
 	private const string SyncModuleKey = "tonnyoverhaul.runStats";
 	private const string ChStatsUpdate = "tonnyoverhaul.stats";
 
@@ -16,7 +16,7 @@ public static class RunStats {
 		MinesTriggered = 0;
 	}
 
-	public static void RegisterNet() {
+	public override void RegisterNet() {
 		MultiplayerApi.RegisterSyncModule(SyncModuleKey, CaptureJoinSnapshot, ApplyJoinSnapshot);
 
 		MultiplayerApi.RegisterHandler(ChStatsUpdate, payload => {

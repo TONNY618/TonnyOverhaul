@@ -12,8 +12,8 @@ using UnityEngine.Rendering.Universal;
 
 namespace TonnyOverhaul.Features.Bioluminescence;
 
-public static class LampContent {
-	public static void Register() {
+public class LampContent : FeatureModule {
+	public override void Register() {
 		ItemRegistry.Register("toStrangeLamp", new CustomItemInfo {
 			fullName = "Strange lamp",
 			description = "When eaten, it makes a strange sound and makes you glow.",

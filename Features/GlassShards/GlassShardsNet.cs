@@ -2,15 +2,16 @@ using System;
 using CUCoreLib.Helpers;
 using CUCoreLib.Networking;
 using Newtonsoft.Json.Linq;
+using TonnyOverhaul.Core;
 using TonnyOverhaul.Core.Net;
 using UnityEngine;
 
 namespace TonnyOverhaul.Features.GlassShards;
 
-public static class GlassShardsNet {
+public class GlassShardsNet : FeatureModule {
 	private const string ChGlassShards = "tonnyoverhaul.shards.req";
 
-	public static void RegisterNet() {
+	public override void RegisterNet() {
 		MultiplayerApi.RegisterServerHandler(ChGlassShards, payload => {
 			if (payload is JObject obj) ApplyGlassShardsOnHost(obj);
 			return null;

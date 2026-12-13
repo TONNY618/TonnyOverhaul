@@ -2,12 +2,13 @@ using System.IO;
 using CUCoreLib.Data;
 using CUCoreLib.Helpers;
 using CUCoreLib.Registries;
+using TonnyOverhaul.Core;
 using UnityEngine;
 
 namespace TonnyOverhaul.Features.Crates;
 
-public static class LockedCrateContent {
-	public static void Register() {
+public class LockedCrateContent : FeatureModule {
+	public override void Register() {
 		BuildingEntityRegistry.Register("toLockedCrate", new CustomBuildingEntityDefinition {
 			Name = "Locked supply crate",
 			Description = "A reinforced crate with a mechanical lock.",

@@ -7,12 +7,12 @@ using UnityEngine;
 
 namespace TonnyOverhaul.Features.Bioluminescence;
 
-public static class LampGlowNet {
+public class LampGlowNet : FeatureModule {
 	private const string SyncModuleKey = "tonnyoverhaul.glow";
 	private const string ChRequestGlow = "tonnyoverhaul.glow.req";
 	private const string ChGlowVisual = "tonnyoverhaul.glow.vis";
 
-	public static void RegisterNet() {
+	public override void RegisterNet() {
 		MultiplayerApi.RegisterSyncModule(SyncModuleKey, CaptureJoinSnapshot, ApplyJoinSnapshot);
 
 		MultiplayerApi.RegisterServerHandler(ChRequestGlow, payload => {

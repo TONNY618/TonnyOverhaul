@@ -2,19 +2,20 @@ using System.Collections.Generic;
 using CUCoreLib.Helpers;
 using CUCoreLib.Networking;
 using Newtonsoft.Json.Linq;
+using TonnyOverhaul.Core;
 using TonnyOverhaul.Core.Net;
 using UnityEngine;
 
 namespace TonnyOverhaul.Features.Traps;
 
-public static class LightMineTrapNet {
+public class LightMineTrapNet : FeatureModule {
 	private const string ChMineArm = "tonnyoverhaul.mine.arm";
 	private const string ChMineDetonate = "tonnyoverhaul.mine.detonate";
 	private const string ChMineHitFeedback = "tonnyoverhaul.mine.hit";
 
 	internal static readonly List<LightMineTrap> ActiveMines = [];
 
-	public static void RegisterNet() {
+	public override void RegisterNet() {
 		MultiplayerApi.RegisterHandler(ChMineArm, payload => {
 			if (payload is not JObject obj) return;
 

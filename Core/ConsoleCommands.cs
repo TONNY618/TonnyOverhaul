@@ -8,8 +8,8 @@ using UnityEngine;
 
 namespace TonnyOverhaul.Core;
 
-public static class ConsoleCommands {
-	public static void Register() {
+public class ConsoleCommands : FeatureModule {
+	public override void Register() {
 		ConsoleCommandRegistry.Register(
 			"toGlow",
 			"Applies the LampGlowStatus to the player or clears it.",
