@@ -9,8 +9,7 @@ using TonnyOverhaul.Core;
 
 namespace TonnyOverhaul;
 
-[BepInPlugin(PGuid, PName, PVersion)]
-[BepInDependency("net.cucorelib")]
+[BepInPlugin(PGuid, PName, PVersion), BepInDependency("net.cucorelib")]
 public class Plugin : BaseUnityPlugin {
 	public const string PGuid = "com.TONNY618.TonnyOverhaul";
 	public const string PName = "Tonny Overhaul";
@@ -25,6 +24,8 @@ public class Plugin : BaseUnityPlugin {
 	private void Awake() {
 		Logger = base.Logger;
 		Instance = this;
+
+		ToConfig.Register(Config);
 
 		DiscoverFeatures();
 		foreach (var feature in _features) feature.RegisterNet();

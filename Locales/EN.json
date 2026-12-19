@@ -5,10 +5,20 @@
   },
   "building": {},
   "moodle": {},
-  "other": {},
+  "other": {
+    "char3name": "\"Tonny\"",
+    "char3short": "Tonny",
+    "char3desc": "[FAMILY] \"Hominidae\"\n[CALLOUT_QUOTE] \"Quasarium, engines status?\"\n[SUCCESS_PREDICTION] \"null%\"\n[NOTES] \"Constantly writing something in a notebook\"",
+    "char3quirks": "[CYBERNETICS] - About 80% of your body is replaced with implants. Pain received is halved, infections progress much slower, and waste heat from your implants slows down hypothermia.\n[DUAL_CIRCUIT] - Inside you work an organic heart and a membrane pump. Pump failure requires special treatment.\n[WATERPROOFING] - If the waterproofing of your left arm or visor is damaged, contact with water deals damage.\n[PROCESSOR] - Below 80% brain integrity, the rates of decrease and regeneration are severely lowered.\n[AMBIDEXTROUS] - Both hands have the same dexterity.\n[STATURE] - You're a giant!\n[EMOTIONLESS] - You have no emotions.\n[HUMAN] - You have no claws."
+  },
   "log": {},
   "command": {},
-  "option": {},
+  "option": {
+    "to.disableFlare": "Disable the effect of Solar-struck modifier",
+    "to.disableFlaredsc": "Canonically, my character would be completely immune to solar flares, so you can enable this option to make the game easier.",
+    "to.skipIntro": "Skip mod intro",
+    "to.skipIntrodsc": "Since the intro has been rewritten, the vanilla setting is ignored, and the disable option has been moved to the mod tab."
+  },
   "liquid": {},
   "title": {
     "toCryolite": "Stone cryolite"
