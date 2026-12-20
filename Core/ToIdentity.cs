@@ -17,15 +17,29 @@ public static class ToIdentity {
 		return body.GetStatus<ToStatus>().IsTonny;
 	}
 
-	public static bool IsTonny(this Limb? limb) => limb != null && limb.body.IsTonny();
+	extension(Limb? limb) {
+		public bool IsTonny() => limb != null && limb.body.IsTonny();
+
+		public bool IsCyber() {
+			if (limb == null || limb.body == null || !limb.IsTonny()) return false;
+
+			var limbs = limb.body.limbs;
+			if (limbs is null || limbs.Length < 9) return false;
+
+			return limb == limbs[0] || limb == limbs[6] || limb == limbs[7] || limb == limbs[8];
+		}
+	}
 
 	public static void Initialize(Body body) {
 		if (body == null) return;
 
-		body.GetStatus<ToStatus>().IsTonny = true;
+		var status = body.GetStatus<ToStatus>();
+		status.IsTonny = true;
+		status.CryoliteVolume = ToStatus.MaxFluidVolume;
 
 		body.charType = CharType;
 		body.hasFur = false;
+		body.bloodVolume = ToStatus.MaxFluidVolume;
 
 		body.skills ??= new Skills();
 		body.skills.Setup(CharType);
