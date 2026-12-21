@@ -1,6 +1,7 @@
 using CUCoreLib.Helpers;
 using HarmonyLib;
 using TonnyOverhaul.Core;
+using TonnyOverhaul.Core.Net;
 using UnityEngine;
 
 namespace TonnyOverhaul.Features.Vitals;
@@ -34,12 +35,7 @@ internal static class FluidVolumePatches {
 	}
 
 	[HarmonyPatch(typeof(Body), nameof(Body.Heal)), HarmonyPostfix]
-	private static void HealPost(Body __instance) {
-		if (!__instance.IsTonny()) return;
-
-		__instance.bloodVolume = ToStatus.MaxFluidVolume;
-		__instance.GetStatus<ToStatus>().Heal();
-	}
+	private static void HealPost(Body __instance) => Vitals.ResetVitals(__instance);
 
 	[HarmonyPatch(typeof(Item), nameof(Item.DrawBlood)), HarmonyPrefix]
 	private static bool DrawBloodPref(WaterContainerItem wat, Limb limb, Item item) {
@@ -54,8 +50,8 @@ internal static class FluidVolumePatches {
 		if (WoundView.view != null)
 			WoundView.view.AddImageToLimb(limb, Resources.Load<Sprite>("Special/injectionWound"), flip: false);
 
-		body.bloodVolume = Mathf.Clamp(body.bloodVolume - amount / 25, 0f, ToStatus.MaxFluidVolume);
-		Sound.Play("syringe", body.transform.position);
+		VitalsNet.ApplyBloodDelta(body, -(amount / 25f));
+		NetSfx.PlaySoundEverywhere("syringe", body.transform.position);
 		wat.AddLiquid("redblood", amount);
 
 		if (item != null && item.TryGetParentContainer(out var container) &&

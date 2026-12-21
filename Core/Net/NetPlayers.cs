@@ -30,7 +30,7 @@ public static class NetPlayers {
 		_localPlayerMember ??= MultiplayerApi.FindKrokMpMember("NetPlayer", "LOCAL_PLAYER");
 
 		var localPlayer = ReadMember(_localPlayerMember, null);
-		if (localPlayer == null) return 0u;
+		if (localPlayer is null) return 0u;
 
 		_playerIdMember ??= MultiplayerApi.FindKrokMpMember(localPlayer.GetType(), "clientId");
 		return ExtractUInt(ReadMember(_playerIdMember, localPlayer));
@@ -39,11 +39,25 @@ public static class NetPlayers {
 	public static uint GetClientIdFromBody(Body body) {
 		if (!MultiplayerApi.IsRunning || body == null) return 0u;
 
-		foreach (var (cid, playerBody) in EnumeratePlayers())
-			if (playerBody == body)
-				return cid;
+		return TryGetClientIdFromBody(body, out var cid) ? cid : GetLocalClientId();
+	}
 
-		return GetLocalClientId();
+	public static bool TryGetClientIdFromBody(Body? body, out uint clientId) {
+		clientId = 0u;
+		if (body == null) return false;
+
+		if (!MultiplayerApi.IsRunning) {
+			clientId = 0u;
+			return true;
+		}
+
+		foreach (var (cid, playerBody) in EnumeratePlayers())
+			if (playerBody == body) {
+				clientId = cid;
+				return true;
+			}
+
+		return false;
 	}
 
 	public static bool TryGetBodyByClientId(uint clientId, out Body? body) {

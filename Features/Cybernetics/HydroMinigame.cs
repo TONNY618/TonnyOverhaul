@@ -1,19 +1,26 @@
 using System.Collections.Generic;
 using System.IO;
 using CUCoreLib.Helpers;
+using TonnyOverhaul.Core.Net;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace TonnyOverhaul.Features.Cybernetics;
 
 public sealed class HydroMinigame : BandageMinigame {
+	private const float NetSyncInterval = 0.15f;
+
 	private static Sprite? _boltSprite;
 	private static Gradient? _boltGradient;
+
+	private float _pendingNetRepair;
+	private float _lastNetSyncTime;
 
 	public HydroMinigame(OnBandageUse use, Color clr, Limb limb) : base(use, clr, limb) {}
 
 	public override void Start() {
 		base.Start();
+		_lastNetSyncTime = Time.unscaledTime;
 		if (bleedSprite == null) return;
 
 		ApplyVisuals();
@@ -21,12 +28,32 @@ public sealed class HydroMinigame : BandageMinigame {
 
 	public override void Update(List<RaycastResult> uiCasts) {
 		if (limb == null || limb.dismembered || game.currentItem == null || game.currentItem.condition <= 0f) {
+			FlushPendingRepair();
 			game.EndMinigame();
 			return;
 		}
 
 		base.Update(uiCasts);
 		ApplyVisuals();
+
+		if (_pendingNetRepair > 0f && Time.unscaledTime - _lastNetSyncTime >= NetSyncInterval) FlushPendingRepair();
+	}
+
+	internal void QueueNetRepair(float delta, bool forceFlush = false) {
+		if (delta > 0f) _pendingNetRepair += delta;
+
+		if (_pendingNetRepair > 0f && (forceFlush || Time.unscaledTime - _lastNetSyncTime >= NetSyncInterval))
+			FlushPendingRepair();
+	}
+
+	internal void FlushPendingRepair() {
+		if (_pendingNetRepair <= 0f) return;
+
+		var delta = _pendingNetRepair;
+		_pendingNetRepair = 0f;
+		_lastNetSyncTime = Time.unscaledTime;
+
+		HydroNet.SendSkinRepair(limb, delta);
 	}
 
 	private void ApplyVisuals() {
@@ -89,8 +116,14 @@ public sealed class HydroMinigame : BandageMinigame {
 			var cost = Mathf.Min(item.condition, normalAngle * (repairPerWrap / maxRepair));
 			if (cost <= 0f) return;
 
+			var delta = cost * maxRepair;
 			item.condition = Mathf.Clamp01(item.condition - cost);
-			limb.skinHealth = Mathf.Clamp(limb.skinHealth + cost * maxRepair, 0f, 100f);
+			limb.skinHealth = Mathf.Clamp(limb.skinHealth + delta, 0f, 100f);
+
+			if (!NetPlayers.IsAuthority && MinigameBase.main.currentMinigame is HydroMinigame hydro) {
+				var forceFlush = limb.skinHealth >= 100f || item.condition <= 0f;
+				hydro.QueueNetRepair(delta, forceFlush);
+			}
 		}, wrapColor, limb), item);
 	}
 }

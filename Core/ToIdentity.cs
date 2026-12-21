@@ -38,10 +38,12 @@ public static class ToIdentity {
 		status.CryoliteVolume = ToStatus.MaxFluidVolume;
 
 		body.charType = CharType;
-		body.hasFur = false;
+		SetQuirks(body);
 		body.bloodVolume = ToStatus.MaxFluidVolume;
 
 		body.skills ??= new Skills();
 		body.skills.Setup(CharType);
 	}
+
+	public static void SetQuirks(Body body) => body.hasFur = false;
 }

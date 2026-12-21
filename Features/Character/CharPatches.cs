@@ -18,10 +18,13 @@ internal static class CharPatches {
 
 	[HarmonyPatch(typeof(PlayerCamera), nameof(PlayerCamera.SpawnCharacter)), HarmonyPostfix]
 	private static void SpawnCharacterPost(GameObject __result, bool __state) {
-		if (!__state || __result == null) return;
+		if (__result == null) return;
 
 		var body = __result.GetComponentInChildren<Body>();
-		if (body != null) ToIdentity.Initialize(body);
+		if (body == null) return;
+
+		if (__state) ToIdentity.Initialize(body);
+		CharNet.NotifyLocalSpawn(body, __state);
 	}
 
 	[HarmonyPatch(typeof(WorldGeneration), "Start"), HarmonyPrefix]
@@ -50,7 +53,11 @@ internal static class CharPatches {
 
 	[HarmonyPatch(typeof(Body), "Start"), HarmonyPostfix]
 	private static void BodyStartPost(Body __instance) {
-		if (__instance != null && __instance.IsTonny()) __instance.hasFur = false;
+		if (__instance == null) return;
+
+		if (!__instance.IsTonny() && CharNet.ShouldBeTonny(__instance)) ToIdentity.Initialize(__instance);
+
+		if (__instance.IsTonny()) ToIdentity.SetQuirks(__instance);
 	}
 
 	[HarmonyPatch(typeof(Skills), nameof(Skills.BaseSkills)), HarmonyPrefix]

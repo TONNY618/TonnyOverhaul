@@ -1,5 +1,6 @@
 using HarmonyLib;
 using TonnyOverhaul.Core;
+using TonnyOverhaul.Core.Net;
 using UnityEngine;
 
 namespace TonnyOverhaul.Features.Cybernetics;
@@ -27,7 +28,8 @@ internal static class HydroPatches {
 
 	[HarmonyPatch(typeof(Limb), "Update"), HarmonyPostfix]
 	private static void LiquidDamagePost(Limb __instance) {
-		if (!__instance.IsCyber() || __instance.dismembered || __instance.skinHealth >= 80f) return;
+		if (!NetPlayers.IsAuthority ||
+		    !__instance.IsCyber() || __instance.dismembered || __instance.skinHealth >= 80f) return;
 
 		var world = WorldGeneration.world;
 		var fluids = FluidManager.main;
@@ -45,5 +47,10 @@ internal static class HydroPatches {
 		__instance.muscleHealth = Mathf.Clamp(__instance.muscleHealth - dt * (1.5f + 6f * breach), 0f, 100f);
 		__instance.pain = Mathf.Clamp(__instance.pain + dt * (8f + 24f * breach), 0f, 100f);
 		__instance.body.temperature += dt * 0.05f * breach;
+	}
+
+	[HarmonyPatch(typeof(MinigameBase), "EndMinigame"), HarmonyPrefix]
+	private static void FlushHydroRepairPref(MinigameBase __instance) {
+		if (__instance != null && __instance.currentMinigame is HydroMinigame hydro) hydro.FlushPendingRepair();
 	}
 }
