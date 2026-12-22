@@ -94,21 +94,27 @@ internal static class CharPatches {
 	}
 
 	[HarmonyPatch(typeof(Locale), nameof(Locale.GetCharacter), typeof(string), typeof(int)), HarmonyPrefix]
-	private static bool GetCharacterListPref(string str, ref int chr, ref List<string> __result) {
-		if (chr != ToIdentity.CharType) return true;
+	private static bool GetCharListPref(string str, int chr, ref List<string> __result) {
+		if (!LocaleExtender.TryResolveCharLines(str, chr, out var lines)) return true;
 
-		var custom = Locale.GetOther("to" + str);
-		if (!string.IsNullOrEmpty(custom) && custom != "to" + str) {
-			__result = [custom];
-			return false;
-		}
-
-		chr = 0;
-		return true;
+		__result = lines;
+		return false;
 	}
 
 	[HarmonyPatch(typeof(Locale), nameof(Locale.GetCharacter), typeof(string), typeof(int), typeof(int)), HarmonyPrefix]
-	private static void GetCharacterIndexPref(ref int chr) {
-		if (chr == ToIdentity.CharType) chr = 0;
+	private static bool GetCharIndexPref(string str, int chr, int index, ref string __result) {
+		if (index < 0) return true;
+		if (!LocaleExtender.TryResolveCharLines(str, chr, out var lines)) return true;
+
+		__result = index < lines.Count ? lines[index] : "";
+		return false;
+	}
+
+	[HarmonyPatch(typeof(Locale), nameof(Locale.GetPauseQuote), typeof(string)), HarmonyPrefix]
+	private static bool GetPauseQuotePref(string type, ref string __result) {
+		if (!LocaleExtender.TryGetPauseQuote(type, out var quote)) return true;
+
+		__result = quote;
+		return false;
 	}
 }

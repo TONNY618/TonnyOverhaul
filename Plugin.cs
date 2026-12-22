@@ -28,9 +28,15 @@ public class Plugin : BaseUnityPlugin {
 		ToConfig.Register(Config);
 
 		DiscoverFeatures();
-		foreach (var feature in _features) feature.RegisterNet();
+		foreach (var feature in _features) {
+			feature.RegisterNet();
+			feature.Register();
+		}
 
 		_harmony.PatchAll();
+
+		LocaleExtender.ReloadIfLoaded();
+
 		Logger.LogInfo($"Plugin {PName} is loaded!");
 
 		// foreach (var res in Resources.LoadAll<GameObject>("")) {
@@ -40,11 +46,7 @@ public class Plugin : BaseUnityPlugin {
 		// }
 	}
 
-	private void Start() {
-		AssetStore.Load();
-
-		foreach (var feature in _features) feature.Register();
-	}
+	private void Start() => AssetStore.Load();
 
 	private void DiscoverFeatures() {
 		var types = Assembly.GetExecutingAssembly()

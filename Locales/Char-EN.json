@@ -1,0 +1,80 @@
+{
+  "character": {
+    "seeGravel": [
+      "Space-warping technology, you say..."
+    ],
+    "encumbered": [
+      "Ughhh... If only I had my exoskeleton..."
+    ],
+    "selfdestruct": [
+      "Well then. Save and exit."
+    ]
+  },
+  "traders": {
+    "0": {
+      "tradermeetbad": [
+        "WHAT ARE YOU?!"
+      ],
+      "tradermeetnormal": [
+        "WHAT ARE YOU?!"
+      ],
+      "bleedingresponse": [
+        "YOU'RE HUMAN?!"
+      ]
+    },
+    "1": {
+      "tradermeetnormal": [
+        "Incredible technologies..."
+      ],
+      "tradermeetgood": [
+        "Incredible technologies..."
+      ],
+      "bleedingresponse": [
+        "Ew, don't get that human smell on me."
+      ]
+    },
+    "2": {
+      "tradermeetbad": [
+        "Fri-e-end?.. Wh-at's wrong with you?"
+      ],
+      "tradermeetnormal": [
+        "Fri-e-end?.. Wh-at's wrong with you?"
+      ],
+      "bleedingresponse": [
+        "Fri-end smells like human. Du-ne don't li-ke."
+      ],
+      "traderbite": [
+        "Fri-end not tas-ty... Plas-tic ew.."
+      ]
+    }
+  },
+  "pauseQuotes": {
+    "normal": [
+      "[{time}] [SCANNER] No traces of Z-2 crystal detected at current depth.",
+      "[{time}] [COMMS] Estimated time until arrival of vessel S1715j: 16 years, 11 months.",
+      "[{time}] [HEART/PUMP] Circuit synchronization nominal. F2O2 pressure: 2.0 bar.",
+      "[{time}] [SYSTEM] Motor activity ceased. Switching secondary actuators to standby mode.",
+      "[{time}] [TARGET] \"Blue Heart\" signature detected on lower levels.",
+      "[{time}] [PROCESSOR] Command input suspended. Running background log defragmentation.",
+      "[{time}] [SENSORS] Static position. No interference within scan radius."
+    ],
+    "unchipped": [
+      "[{time}] [TELEMETRY] Non-essential implant data collection disabled."
+    ],
+    "chipped": [
+      "[{time}] [SCANNER] No external emissions detected. Corporate satellite has not yet entered line of sight."
+    ],
+    "empActive": [
+      "[{time}] [SCANNER] High-energy external EMP circuit pumping detected."
+    ],
+    "cryoliteBreach": [
+      "[{time}] [CRYOLITE] {limb} breach nominally sealed. Total volume reduced by {amount} ml. Executing thermal throttling."
+    ],
+    "unconsciousSafe": [
+      "[{time}] [BRAIN] Unconscious. Environmental hazard: Zero."
+    ],
+    "unconsciousCritical": [
+      "[{time}] [BRAIN] Unconscious. Environmental hazard: Critical. Preparing for emergency consciousness restoration."
+    ]
+  }
+}

@@ -20,6 +20,8 @@ public sealed class ToStatus : BodyStatus {
 	public float WakeCooldown;
 	public float WakeTimer;
 	public float EmpExposure;
+	public int LastBreachIndex = -1;
+	public float LastBreachMl;
 
 	[JsonIgnore] public float CryoliteVolumePercentage => Mathf.Clamp01(CryoliteVolume / MaxFluidVolume);
 
@@ -49,5 +51,7 @@ public sealed class ToStatus : BodyStatus {
 		WakeCooldown = 0f;
 		WakeTimer = 0f;
 		EmpExposure = 0f;
+		LastBreachIndex = -1;
+		LastBreachMl = 0f;
 	}
 }
